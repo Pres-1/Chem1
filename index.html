@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chem1</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chem1">
+<meta name="theme-color" content="#0d1433">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful lab partner; energetic, never childish, still serious about learning.
+   IDEA: the app is a chemistry lab: topics are element tiles on a periodic table, daily study fills an Erlenmeyer flask.
+   PICTURE: the bubbling flask that fills as you study is the home centerpiece; correct answers fizz with bubbles.
+   COLOUR and TYPE: deep lab-night navy; acid green leads, with flame orange, indicator pink, cyan and violet per unit; Fredoka for display, var(--body) for reading.
+   LAYOUT: mobile-first single column with a thumb-reach bottom tab bar; widens to two columns on desktop. */
+:root{color-scheme:dark;--bg:#0d1433;--p1:#121c45;--p2:#18245a;--ln:#26346f;--ink:#f3f6ff;--dim:#a3b2dc;--gr:#9dff57;--or:#ffa23d;--pk:#ff5fa8;--cy:#5fe3ff;--vi:#a98bff;--bad:#ff5d73;--disp:Fredoka,'Trebuchet MS',system-ui,sans-serif;--body:Nunito,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip;min-height:100vh;background-color:var(--bg);
+background-image:radial-gradient(circle at 10% 0%,rgba(157,255,87,.12),transparent 40%),radial-gradient(circle at 100% 30%,rgba(255,95,168,.12),transparent 40%),radial-gradient(circle at 30% 100%,rgba(95,227,255,.10),transparent 45%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='90' viewBox='0 0 52 90'%3E%3Cpath d='M26 0l26 15v30L26 60 0 45V15zM26 60v30' fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='1.5'/%3E%3C/svg%3E");background-attachment:fixed}
+h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:1.08;margin:.2em 0 .45em;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,46px)}h2{font-size:clamp(21px,3.6vw,27px)}
+p{margin:.5em 0}.dim{color:var(--dim)}.small{font-size:14px}
+.lbl{font:700 13px var(--body);color:var(--dim);margin:2px 0 8px}
+.c-gr{color:var(--gr)}.c-or{color:var(--or)}.c-pk{color:var(--pk)}.c-cy{color:var(--cy)}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) max(4vw,14px) 8px;background:rgba(13,20,51,.97);border-bottom:1px solid var(--ln)}
+.brand{display:flex;align-items:center;gap:3px;font:700 21px var(--disp);color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand .eltile{width:34px;height:34px;font-size:15px;padding:0;justify-content:center}
+.brand b{color:var(--gr)}
+#lvl{font:700 13px var(--body);color:var(--gr);border:1.5px solid rgba(157,255,87,.45);padding:4px 10px;border-radius:999px;white-space:nowrap;margin-left:auto}
+.hb{font:700 14px var(--body);color:var(--ink);background:var(--p2);border:1.5px solid var(--ln);border-radius:12px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;background:rgba(13,20,51,.97);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font:700 12px var(--body);color:var(--dim);text-decoration:none;padding:6px 2px;border-radius:12px;min-height:52px;justify-content:center}
+nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a.on{color:var(--gr);background:rgba(157,255,87,.1)}
+main{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) calc(96px + env(safe-area-inset-bottom))}
+.panel{background:linear-gradient(180deg,var(--p2),var(--p1));border:1.5px solid var(--ln);border-radius:20px;padding:clamp(16px,3vw,24px);margin:0 0 14px;position:relative}
+.btn{font:700 16px var(--body);min-height:48px;padding:10px 18px;border-radius:14px;border:1.5px solid var(--ln);background:var(--p2);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 #0a1030;transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #0a1030}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--gr);color:#10240a;border-color:#c6ff9a;box-shadow:0 4px 0 #4f9c1d}
+.btn.pri:active:not(:disabled){box-shadow:0 1px 0 #4f9c1d}
+.btn.big{font-size:18px;padding:13px 24px;min-height:56px}.btn.sm{min-height:44px;padding:6px 14px;font-size:14px}
+.btn.bad{border-color:rgba(255,93,115,.7)}.btn.good{border-color:rgba(157,255,87,.7)}.btn.flagon{border-color:var(--or);color:var(--or)}
+:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+.row2,.row3,.row4{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row3>.btn,.row4>.btn,.row2>.btn{flex:1 1 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.chip{font:700 14px var(--body);min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--ln);background:transparent;color:var(--dim);cursor:pointer}
+.chip.on{color:#10240a;background:var(--gr);border-color:var(--gr)}
+/* element tiles */
+.eltile{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;font:700 22px var(--disp);color:#fff;border-radius:12px;padding:6px 8px 8px;border:2px solid;background:rgba(255,255,255,.04);line-height:1;text-align:left;cursor:default;overflow:hidden}
+.eltile small{font:800 10px var(--body);opacity:.8;margin-bottom:3px}
+.eltile em{font:700 10.5px/1.15 var(--body);font-style:normal;opacity:.9;margin-top:4px}
+.eltile.sm{width:40px;height:40px;font-size:15px;padding:4px 5px;border-radius:9px;flex:none}.eltile.sm small{font-size:8px;margin-bottom:1px}
+.eltile.big{width:110px;height:120px;font-size:44px;padding:8px 10px;flex:none}.eltile.big small{font-size:13px}.eltile.big em{font-size:11px}
+.eltile.huge{width:150px;height:150px;font-size:70px;justify-content:center;align-items:center;margin:8px auto 18px;display:flex}
+.u1{border-color:var(--cy);background:rgba(95,227,255,.12)}.u2{border-color:var(--gr);background:rgba(157,255,87,.12)}.u3{border-color:var(--or);background:rgba(255,162,61,.12)}.u4{border-color:var(--vi);background:rgba(169,139,255,.14)}.u5{border-color:var(--pk);background:rgba(255,95,168,.12)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid;vertical-align:middle}
+.ptable{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:12px 0}
+.ptable .eltile{width:100%;aspect-ratio:1/1.08;cursor:pointer;font-size:28px;padding:7px 8px}
+.ptable .eltile.locked{opacity:.55;filter:saturate(.5)}
+.ptable .mb{position:absolute;left:0;bottom:0;height:5px;background:currentColor;color:var(--gr)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-bottom:14px}.legend span{display:flex;gap:6px;align-items:center}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:14px}
+.launch{display:flex;gap:20px;align-items:center;margin:0;flex-direction:column;text-align:center;border-color:rgba(157,255,87,.45)}
+.launch .chips,.launch .row2{justify-content:center}
+.bk{position:relative;width:min(190px,50vw)}
+.beaker{width:100%;display:block;filter:drop-shadow(0 0 18px rgba(157,255,87,.25))}
+.beaker .wave{animation:wv 3s linear infinite}
+@keyframes wv{to{transform:translateX(-60px)}}
+.beaker .bb{fill:rgba(255,255,255,.55);animation:rise 2.6s ease-in infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-80px);opacity:0}}
+.bkt{position:absolute;left:0;right:0;top:63%;text-align:center;display:flex;flex-direction:column;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.bkt b{font:700 34px var(--disp)}.bkt span{font-size:12px;font-weight:800}
+.beakmini{width:90px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{margin:0;display:flex;flex-direction:column;gap:2px;padding:14px 16px}.kpi b{font:700 clamp(28px,6vw,36px)/1.1 var(--disp)}.kpi b small{font-size:.5em;color:var(--dim)}
+.k1{border-color:rgba(95,227,255,.4)}.k2{border-color:rgba(157,255,87,.4)}.k3{border-color:rgba(255,162,61,.45)}.k4{border-color:rgba(255,95,168,.45)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.bar{margin:12px 0}.bl{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:700}
+.bt{height:12px;background:#0c1333;border-radius:99px;overflow:hidden;margin-top:6px;border:1px solid var(--ln)}.bt i{display:block;height:100%;border-radius:99px;background:var(--gr);transition:width .6s}
+.bar.u1 i{background:var(--cy)}.bar.u2 i{background:var(--gr)}.bar.u3 i{background:var(--or)}.bar.u4 i{background:var(--vi)}.bar.u5 i{background:var(--pk)}
+.bar[class*=u]{background:none;border:0}
+.xpb i{background:linear-gradient(90deg,var(--gr),var(--cy))}
+.intel{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1.5px dashed var(--ln);font-size:15px}.intel b{text-align:right}
+.target{margin-top:14px;padding:12px;border:1.5px solid rgba(255,95,168,.45);border-radius:14px;background:rgba(255,95,168,.06);display:grid;gap:10px}.tgt{display:flex;gap:10px;align-items:center;font-weight:800}
+.foot{max-width:70ch}
+.tier{font:800 11px var(--body);padding:3px 8px;border-radius:999px;white-space:nowrap;display:inline-block;vertical-align:middle}
+.t-C{color:#ffd0dd;background:rgba(255,93,115,.22)}.t-K{color:#ffe3b8;background:rgba(255,162,61,.2)}.t-S{color:var(--dim);background:rgba(163,178,220,.12)}
+.tagrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+/* run */
+.runbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}.rl{flex:1}.rt{font:700 19px var(--disp);color:var(--gr)}
+.clock{font:700 26px var(--disp);color:#fff;background:var(--p2);border:1.5px solid var(--ln);border-radius:12px;padding:4px 12px;white-space:nowrap}.clock.over{color:var(--or);font-size:14px}
+.combo{font-weight:800;color:var(--or)}.combo.hot{color:var(--pk);animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.25)}}
+.stage{max-width:800px;overflow:hidden}
+.q{font-size:clamp(18px,2.4vw,20px);font-weight:700;max-width:68ch}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;font:700 17px var(--body);color:var(--ink);background:#0f1840;border:2px solid var(--ln);border-radius:16px;padding:12px 14px;min-height:56px;cursor:pointer}
+.opt .key{font:700 15px var(--disp);color:#10240a;background:var(--cy);border-radius:9px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex:none}
+.opt.sel{border-color:var(--pk);background:rgba(255,95,168,.1)}.opt.sel .key{background:var(--pk)}
+.opt.right{border-color:var(--gr);background:rgba(157,255,87,.12)}.opt.right .key{background:var(--gr)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,93,115,.1)}.opt.wrong .key{background:var(--bad)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.conf{border-top:1.5px dashed var(--ln);padding-top:12px}
+.verdict{font:700 18px var(--disp);padding:12px 14px;border-radius:14px;margin:6px 0 12px}
+.verdict.good{color:var(--gr);background:rgba(157,255,87,.1);border:1.5px solid rgba(157,255,87,.5)}
+.verdict.bad{color:var(--bad);background:rgba(255,93,115,.1);border:1.5px solid rgba(255,93,115,.5)}
+.verdict.meh{color:var(--or);background:rgba(255,162,61,.1);border:1.5px solid rgba(255,162,61,.5)}
+.why{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}.why li{padding:10px 12px;border-radius:12px;border:1.5px solid var(--ln);font-size:15.5px;color:var(--dim)}
+.why li.r{color:var(--ink);border-color:rgba(157,255,87,.55)}.why li.w{color:var(--ink);border-color:rgba(255,93,115,.55)}
+.flash{display:flex;flex-direction:column;gap:8px;width:100%;min-height:190px;justify-content:center;text-align:center;align-items:center;background:#0f1840;border:2px dashed rgba(95,227,255,.5);border-radius:18px;padding:20px;color:var(--ink);cursor:pointer;font:inherit;margin:6px 0 10px}
+.flash.on{border-style:solid;border-color:var(--gr)}
+.ff{font:700 clamp(22px,4vw,28px)/1.2 var(--disp)}.fb2{font-size:18px;font-weight:700;color:var(--gr);border-top:1.5px dashed var(--ln);padding-top:10px;width:100%}
+.flash.on .ff{font-size:clamp(18px,3vw,22px)}
+.unlock{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.brief .pts{padding-left:1.15em;margin:6px 0 12px}.brief .pts li{margin:7px 0;max-width:70ch}
+.box{border:1.5px solid var(--ln);border-radius:14px;padding:10px 14px;margin:10px 0;background:rgba(10,16,48,.5)}.box p{margin:6px 0}
+.hook{border:2px solid var(--pk);padding:10px 14px;margin:12px 0;background:rgba(255,95,168,.08);border-radius:14px;font-weight:800}.hook .lbl{display:block;color:var(--pk)}
+/* labs */
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0;font:700 22px var(--disp)}
+.sp{display:flex;flex-direction:column;align-items:center;gap:6px;background:#0f1840;border:1.5px solid var(--ln);border-radius:14px;padding:8px 10px}
+.sp .co{color:var(--gr);font-size:22px;min-width:16px;text-align:center}
+.stp{display:flex;align-items:center;gap:6px}.stp .btn{min-width:44px;padding:4px;font-size:20px}
+.op{color:var(--dim);font-size:22px}.arrow{color:var(--or)}
+.fm sub{font-size:.62em}
+.eq:not(:has(.stp)) .sp{flex-direction:row;gap:2px}
+.tally{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.tc{display:flex;flex-direction:column;align-items:center;min-width:64px;padding:6px 10px;border-radius:12px;border:2px solid;font-weight:800}.tc b{font:700 18px var(--disp)}
+.tc.r{border-color:var(--gr);color:var(--gr)}.tc.w{border-color:var(--bad);color:#ffc2cb}
+.ord{list-style:none;counter-reset:o;padding:0;margin:10px 0;display:grid;gap:8px}
+.ord li{counter-increment:o;display:flex;align-items:center;gap:10px;border:1.5px solid var(--ln);border-radius:14px;padding:8px 10px;background:#0f1840;font-weight:700}
+.ord li::before{content:counter(o);font:700 16px var(--disp);color:var(--gr);width:22px;flex:none}
+.ord li>span:first-child{flex:1}.mv{display:flex;gap:6px;flex:none}
+.ord.rev li.r{border-color:rgba(157,255,87,.6)}.ord.rev li.w{border-color:rgba(255,93,115,.6)}
+.match{display:grid;gap:8px;margin:10px 0}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center;border:1.5px solid var(--ln);border-radius:14px;padding:10px 12px;background:#0f1840}
+.mrow.r{border-color:rgba(157,255,87,.6)}.mrow.w{border-color:rgba(255,93,115,.6)}
+.ml{font-weight:800}
+select,textarea,input{font:16px var(--body);color:var(--ink);background:#0a1130;border:1.5px solid var(--ln);border-radius:12px;padding:10px;min-height:46px;width:100%}
+textarea{resize:vertical;margin:8px 0}input[type=file]{margin:8px 0}
+.exp{color:var(--dim);font-size:15.5px}.warnt{color:var(--or);font-weight:700}
+.labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:18px}
+.lab{margin:0;display:flex;flex-direction:column;gap:6px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}.lab:active{transform:scale(.98)}
+.eqp{font:700 19px var(--disp)}.eqp sub{font-size:.62em}
+.speed{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-color:rgba(255,162,61,.5);background:linear-gradient(135deg,rgba(255,162,61,.16),var(--p1))}
+.spname{font:700 clamp(32px,8vw,48px) var(--disp);margin:14px 0 20px}
+.spopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bigscore{font:700 clamp(64px,16vw,96px)/1 var(--disp);color:var(--gr);text-shadow:0 0 30px rgba(157,255,87,.4)}
+/* misc */
+.center{text-align:center}.center .row2{justify-content:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin:16px 0}
+.stats div{border:1.5px solid var(--ln);border-radius:14px;padding:10px;display:flex;flex-direction:column}.stats b{font:700 26px var(--disp)}.stats span{font-size:12.5px;color:var(--dim);font-weight:700}
+.examopts{display:grid;gap:12px}
+.exnav{display:flex;gap:10px;margin:0 0 14px}.exnav .btn{flex:1}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.gb{font:700 14px var(--body);min-height:46px;border-radius:10px;border:1.5px solid var(--ln);background:transparent;color:var(--dim);cursor:pointer}
+.gb.a{color:var(--ink);background:rgba(157,255,87,.12);border-color:rgba(157,255,87,.4)}.gb.f{border-color:var(--or);color:var(--or)}.gb.c{box-shadow:0 0 0 3px var(--pk)}
+.nxl{display:grid;gap:6px;margin-bottom:10px}.nxi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1.5px dashed var(--ln);font-weight:700}
+details.cram{margin:10px 0;border:1.5px solid rgba(95,227,255,.4);border-radius:14px;padding:0 14px;background:rgba(95,227,255,.05)}
+details.cram summary{font:700 16px var(--disp);color:var(--cy);padding:12px 0;cursor:pointer;min-height:46px}
+details.cram ul{padding-left:1.1em;margin:0 0 12px}details.cram li{margin:6px 0}
+details.obj{border-top:1.5px solid var(--ln)}details.obj summary{display:flex;gap:10px;align-items:center;padding:10px 2px;cursor:pointer;min-height:56px;list-style:none;font-weight:800}
+details.obj summary::-webkit-details-marker{display:none}details.obj summary::after{content:'+';margin-left:4px;font:700 22px var(--disp);color:var(--gr)}details.obj[open] summary::after{content:'−'}
+details.obj .ot{flex:1}details.obj>.btn{margin:4px 0 14px}
+.ref .eqs{display:grid;gap:6px;margin-bottom:10px}.ref code{font:700 15px ui-monospace,Menlo,monospace;background:#0a1130;border:1px solid var(--ln);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}
+.mm{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-bottom:6px}.mm span{display:flex;flex-direction:column;align-items:center;border:1.5px solid var(--ln);border-radius:10px;padding:6px;font-size:13px}.mm b{font:700 18px var(--disp)}
+#ref{position:fixed;inset:0;z-index:40;background:rgba(5,8,25,.7);display:flex;align-items:flex-end;justify-content:center}
+#ref[hidden]{display:none}
+.sheet{background:var(--p1);border:1.5px solid var(--ln);border-radius:22px 22px 0 0;width:min(720px,100%);max-height:86vh;overflow-y:auto;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheethd{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-16px;background:var(--p1);padding:6px 0}
+/* FX */
+.bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bubbles i{position:absolute;bottom:-20px;border-radius:50%;border:2px solid rgba(157,255,87,.8);background:rgba(157,255,87,.18);animation:bub 1.2s ease-out forwards}
+@keyframes bub{0%{transform:translateY(0) scale(.6);opacity:1}100%{transform:translateY(-420px) scale(1.2);opacity:0}}
+.fx-bad{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-6px) rotate(-.4deg)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:780px){
+ nav.tabs{position:static;background:none;border:0;padding:0;justify-content:flex-end;gap:4px;margin-left:8px}
+ nav.tabs a{flex:none;flex-direction:row;gap:6px;padding:8px 12px;min-height:44px;font-size:14px}
+ nav.tabs a svg{width:20px;height:20px}
+ #lvl{margin-left:auto}
+ main{padding-bottom:48px}
+ .hero{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ .launch{flex-direction:row;text-align:left}.launch .chips,.launch .row2{justify-content:flex-start}.launch .row2>.btn{flex:none}
+ .grid2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+ .mrow{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+ .examopts{grid-template-columns:1fr 1fr}
+ .ptable{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .sheet{border-radius:22px;margin-bottom:5vh}#ref{align-items:center}
+}
+@media(max-width:380px){.unlock .eltile.big{width:84px;height:96px;font-size:34px}.spopts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="#home"><span class="eltile u2">Ch</span>em<b>1</b></a>
+ <span id="lvl">Lv 1 Lab Rat</span>
+ <nav class="tabs" aria-label="Main">
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg>Lab</a>
+  <a href="#guide" data-v="guide"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Notes</a>
+  <a href="#cards" data-v="cards"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Cards</a>
+  <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.6 15.4 7.4M8.6 13.4l6.8 3.2"/></svg>Labs</a>
+  <a href="#exam" data-v="exam"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12l2 2 4-4M9 18h6"/></svg>Exam</a>
+ </nav>
+ <button class="hb" id="refbtn" aria-label="Formula sheet">Ref</button>
+ <a class="hb" href="#set" aria-label="Settings">⚙</a>
+</header>
+<main id="view"></main>
+<div id="ref" hidden><div class="sheet" role="dialog" aria-label="Formula sheet"><div class="sheethd"><h2>Formula sheet</h2><button class="hb" id="refx" aria-label="Close">✕</button></div><div id="refbody"></div></div></div>
+<script>
+const UNITS=[{n:1,t:"Foundations: Measurement, Atoms & the Mole",w:22},{n:2,t:"Reactions & Stoichiometry",w:26},{n:3,t:"Gases & Thermochemistry",w:20},{n:4,t:"Atomic Structure & Periodicity",w:16},{n:5,t:"Bonding & Molecular Shape",w:16}];
+
+const OBJ=[
+{id:"Sf",n:1,d:1,t:"Measurement & Sig Figs",tier:"K",
+pts:["Nonzero digits always count. Zeros between nonzeros count. Leading zeros never count. Trailing zeros count only if there's a decimal point (250. has 3; 250 has 2).","× and ÷: answer gets the FEWEST sig figs of any number used.","+ and −: answer gets the FEWEST decimal places.","Exact numbers (counted items, defined conversions like 1 m = 100 cm) have infinite sig figs.","Accuracy = close to the true value. Precision = close to each other.","Round only at the END of a multi-step calculation."],
+ex:"Count sig figs in a weird number like 0.004050, or round a calculated answer correctly. Easy points if you know the two rules.",
+cf:[["× ÷ rule","+ − rule","Multiply/divide: count sig figs. Add/subtract: count decimal places."],["Accuracy","Precision","Accurate = hits the bullseye. Precise = shots grouped together (maybe all wrong)."]],
+hk:"Leading zeros are just placeholders. Trailing zeros need a decimal to matter."},
+{id:"Da",n:2,d:1,t:"Dimensional Analysis",tier:"C",
+pts:["Multiply by conversion factors written so unwanted units cancel (unit you want on top).","Metric prefixes: k = 10³, c = 10⁻², m = 10⁻³, μ = 10⁻⁶, n = 10⁻⁹.","Squared/cubed units: square or cube the factor too (1 m³ = 10⁶ cm³).","1 mL = 1 cm³. Density = mass/volume (g/mL or g/cm³).","°C to K: add 273.15. Gas law and thermo problems need Kelvin."],
+ex:"Multi-step conversions (mi/h to m/s), density problems, and cubed-unit traps.",
+cf:[["Multiply by density","Divide by density","Volume → mass: multiply. Mass → volume: divide. Let the units tell you."]],
+hk:"If the units cancel to what you want, the math is right."},
+{id:"At",n:3,d:1,t:"Atoms, Ions & Isotopes",tier:"C",
+pts:["Atomic number Z = protons (defines the element). Mass number A = protons + neutrons.","Neutrons = A − Z. Isotopes = same Z, different neutrons.","Ions: lose electrons → cation (+). Gain electrons → anion (−). Protons never change in chemistry.","Average atomic mass = Σ(fractional abundance × isotope mass).","Subatomic: proton +1 (~1 u), neutron 0 (~1 u), electron −1 (~0 u)."],
+ex:"Count p/n/e for an isotope or ion; weighted-average atomic mass calculation.",
+cf:[["Mass number","Atomic mass","Mass number is a whole-number count (p + n) for one isotope. Atomic mass is the weighted average on the periodic table."]],
+hk:"Protons = Personality (identity). Neutrons = Neutral weight. Electrons = Exchangeable."},
+{id:"Nm",n:4,d:1,t:"Nomenclature & Ions",tier:"C",
+pts:["Ionic: cation name + anion name. Transition metals use Roman numerals for charge: FeCl₃ = iron(III) chloride.","Molecular (two nonmetals): Greek prefixes: mono, di, tri, tetra, penta, hexa. N₂O₄ = dinitrogen tetroxide. Drop 'mono' on the first element.","Polyatomic ions to memorize: NO₃⁻ nitrate, NO₂⁻ nitrite, SO₄²⁻ sulfate, SO₃²⁻ sulfite, PO₄³⁻ phosphate, CO₃²⁻ carbonate, OH⁻ hydroxide, NH₄⁺ ammonium, C₂H₃O₂⁻ acetate, ClO₄⁻ perchlorate.","Charges must sum to zero: Ca²⁺ + NO₃⁻ → Ca(NO₃)₂.","Acids: -ate → -ic acid, -ite → -ous acid, binary (no O) → hydro-___-ic acid (HCl = hydrochloric acid)."],
+ex:"Name ↔ formula in both directions, especially transition-metal charges and polyatomic ions.",
+cf:[["-ate","-ite","-ate has one more oxygen than -ite (sulfate SO₄²⁻ vs sulfite SO₃²⁻)."],["Ionic naming","Molecular naming","Ionic never uses prefixes. Molecular (nonmetal + nonmetal) always does."]],
+hk:"I ATE something ICky; I sprITE something delicIOUS."},
+{id:"Mo",n:5,d:1,t:"The Mole & Molar Mass",tier:"C",
+pts:["1 mol = 6.022 × 10²³ particles (Avogadro's number).","Molar mass (g/mol) = sum of atomic masses in the formula.","grams ÷ molar mass = moles. moles × 6.022×10²³ = particles.","Atoms inside a formula: multiply moles of compound by the subscript (1 mol H₂O has 2 mol H).","Moles are the hub: every conversion goes THROUGH moles."],
+ex:"Grams ↔ moles ↔ particles, and counting atoms of one element inside a compound.",
+cf:[["Molecules","Atoms","1 mol of H₂O is 6.022×10²³ molecules but 1.807×10²⁴ atoms (3 per molecule)."]],
+hk:"Grams to moles: divide by the mass. Moles to grams: multiply. Moles are the hub of the wheel."},
+{id:"Ef",n:6,d:1,t:"Percent Composition & Empirical Formulas",tier:"C",
+pts:["% by mass = (mass of element in formula ÷ molar mass) × 100.","Empirical formula steps: % → grams (assume 100 g) → moles → divide by smallest → whole-number ratio.","If a ratio is ~1.5, ~1.33 or ~1.25, multiply everything by 2, 3 or 4.","Molecular formula = empirical × n, where n = molar mass ÷ empirical mass.","Combustion analysis: all C ends up in CO₂, all H in H₂O; O is found by difference."],
+ex:"Classic: given % composition, find the empirical formula, then the molecular formula from the molar mass.",
+cf:[["Empirical","Molecular","Empirical is the simplest ratio (CH₂O). Molecular is the actual formula (C₆H₁₂O₆)."]],
+hk:"Percent to mass, mass to mole, divide by small, multiply till whole."},
+{id:"Rx",n:7,d:2,t:"Balancing Equations",tier:"C",
+pts:["Law of conservation of mass: same atoms of each element on both sides.","Change COEFFICIENTS only, never subscripts (that changes the substance).","Balance elements appearing in only one compound on each side first; leave pure elements (O₂, H₂) for last.","Use the smallest whole-number coefficients. If you end up with a fraction, multiply everything.","Reaction types: synthesis, decomposition, single replacement, double replacement, combustion."],
+ex:"Balance and report a coefficient or the sum of coefficients. Combustion of hydrocarbons is a favorite.",
+cf:[["Coefficient","Subscript","Coefficients count molecules. Subscripts are part of the formula's identity."]],
+hk:"C, then H, then O last for combustion (CHO)."},
+{id:"St",n:8,d:2,t:"Stoichiometry, Limiting Reactant & % Yield",tier:"C",
+pts:["Roadmap: grams A → mol A → (mole ratio from the balanced equation) → mol B → grams B.","Limiting reactant: the one that makes the LEAST product. Compute product from each reactant and pick the smaller.","Excess reactant left over = starting amount − amount used.","% yield = actual ÷ theoretical × 100.","Theoretical yield always comes from the limiting reactant."],
+ex:"Multi-step mass-to-mass problems and limiting reactant with two given masses. This is the #1 exam topic.",
+cf:[["Limiting reactant","Smaller mass","The limiting reactant is NOT always the one with less mass. Compare moles of product."],["Theoretical yield","Actual yield","Theoretical is calculated. Actual is what you got in lab."]],
+hk:"Always go through MOLES. You can't compare grams of different substances."},
+{id:"Sl",n:9,d:2,t:"Solutions & Molarity",tier:"C",
+pts:["Molarity M = mol solute ÷ L solution.","Dilution: M₁V₁ = M₂V₂ (moles of solute stay constant).","Ions in solution: 0.10 M CaCl₂ gives 0.10 M Ca²⁺ and 0.20 M Cl⁻.","Titration: at the equivalence point, mol H⁺ = mol OH⁻ (watch the ratio for H₂SO₄ etc.).","mol = M × V (in liters). Convert mL to L!"],
+ex:"Make a solution, dilute it, or find an unknown concentration by titration.",
+cf:[["Solute","Solvent","Solute is dissolved (the salt). Solvent does the dissolving (water)."],["L of solution","L of solvent","Molarity uses total volume of SOLUTION."]],
+hk:"M V = moles. Dilution keeps the moles; only V changes."},
+{id:"Aq",n:10,d:2,t:"Aqueous Reactions & Net Ionics",tier:"C",
+pts:["Solubility rules: Group 1, NH₄⁺, NO₃⁻ and acetate compounds are ALWAYS soluble. Most Cl⁻/Br⁻/I⁻ soluble EXCEPT with Ag⁺, Pb²⁺, Hg₂²⁺. Most SO₄²⁻ soluble except Ba²⁺, Pb²⁺, Ca²⁺, Sr²⁺. Most CO₃²⁻, PO₄³⁻, OH⁻, S²⁻ insoluble.","Strong electrolytes split fully into ions (strong acids, strong bases, soluble salts). Weak acids and bases barely ionize.","Strong acids: HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄ (and HClO₃).","Net ionic: write strong electrolytes as ions, cancel spectators, keep solids, liquids, gases and weak electrolytes intact.","Types: precipitation, acid–base (neutralization → water + salt), gas-forming, redox."],
+ex:"Predict the precipitate and write the net ionic equation. Spot spectator ions.",
+cf:[["Complete ionic","Net ionic","Complete shows every ion. Net removes the spectators."],["Strong acid","Concentrated acid","Strong = fully ionizes. Concentrated = lots of it per liter."]],
+hk:"NAG SAG: Nitrates, Acetates, Group 1, Sulfates*, Ammonium, Group 17 halides* are soluble (*with exceptions)."},
+{id:"Ox",n:11,d:2,t:"Redox & Oxidation Numbers",tier:"K",
+pts:["Rules: free elements = 0. Monatomic ion = its charge. O is usually −2, H usually +1, F always −1. Sum = overall charge.","Oxidation = loss of electrons (ox. number goes UP). Reduction = gain (goes DOWN).","The substance oxidized is the reducing agent; the substance reduced is the oxidizing agent.","Single replacement reactions are redox (more active metal displaces the less active one)."],
+ex:"Assign oxidation numbers and name the oxidizing/reducing agents.",
+cf:[["Oxidizing agent","Substance oxidized","They're opposites. The oxidizing agent GETS reduced."]],
+hk:"OIL RIG: Oxidation Is Loss, Reduction Is Gain."},
+{id:"Gs",n:12,d:3,t:"Gas Laws",tier:"C",
+pts:["Ideal gas law PV = nRT. R = 0.08206 L·atm/(mol·K). T MUST be in Kelvin.","Combined: P₁V₁/T₁ = P₂V₂/T₂. Boyle (P↑ V↓), Charles (V ∝ T), Gay-Lussac (P ∝ T), Avogadro (V ∝ n).","STP = 0 °C (273.15 K), 1 atm: 1 mol ideal gas = 22.4 L.","Dalton: P_total = ΣP_i. P_i = X_i × P_total (X = mole fraction).","Gas density/molar mass: M = dRT/P.","1 atm = 760 mmHg = 760 torr = 101.325 kPa."],
+ex:"Plug-and-chug PV = nRT, before/after problems, partial pressures and gas stoichiometry.",
+cf:[["°C","K","Using Celsius in gas laws is the most common mistake. Always add 273."],["Mole fraction","Mass fraction","Partial pressure uses MOLE fraction, not mass."]],
+hk:"PV = nRT: 'Pretty Vicious = nasty Rat Trap'. And always Kelvin."},
+{id:"Km",n:13,d:3,t:"Kinetic Molecular Theory & Real Gases",tier:"S",
+pts:["Average kinetic energy depends ONLY on temperature (Kelvin).","At the same T, lighter molecules move faster: u_rms = √(3RT/M).","Graham's law: rate₁/rate₂ = √(M₂/M₁).","Real gases deviate at HIGH pressure and LOW temperature (volume of molecules and attractions matter)."],
+ex:"Which gas is fastest, or when do real gases deviate?",
+cf:[["Same KE","Same speed","At the same T all gases have the same average KE, but lighter gases are faster."]],
+hk:"Light and hot = fast. High P + low T = not ideal."},
+{id:"Th",n:14,d:3,t:"Thermochemistry & Calorimetry",tier:"C",
+pts:["q = m·c·ΔT (specific heat of water c = 4.184 J/g·°C).","System vs surroundings: q_rxn = −q_solution in a calorimeter.","Exothermic: ΔH < 0, releases heat, surroundings get warmer. Endothermic: ΔH > 0, absorbs heat, surroundings cool.","ΔH scales with the equation: double the coefficients, double ΔH. Use ΔH per mole like a stoichiometric ratio.","Bomb calorimeter: q = C_cal × ΔT."],
+ex:"q = mcΔT calculations, calorimetry sign conventions, and 'kJ released when X grams burn'.",
+cf:[["Temperature","Heat","Temperature measures average KE. Heat is energy transferred because of a temperature difference."],["ΔH < 0","ΔH > 0","Negative = exothermic (heat out). Positive = endothermic (heat in)."]],
+hk:"'MCAT' = q = m c ΔT. If the cup gets hot, the reaction went exo."},
+{id:"Hs",n:15,d:3,t:"Hess's Law & Enthalpy of Formation",tier:"K",
+pts:["Hess's law: if you add equations, add their ΔH values.","Reverse an equation → flip the sign of ΔH. Multiply an equation → multiply ΔH.","ΔH°rxn = Σ n ΔH°f(products) − Σ n ΔH°f(reactants).","ΔH°f of an element in its standard state is ZERO (O₂(g), C(graphite), Na(s)), but not O₃ or O(g)."],
+ex:"Combine 2–3 equations to get a target, or compute ΔH from a table of ΔH°f values.",
+cf:[["Products − reactants","Reactants − products","ΔHf uses products minus reactants. (Bond-energy methods flip it.)"]],
+hk:"Flip it, flip the sign. Double it, double the heat."},
+{id:"Lt",n:16,d:4,t:"Light & Quantum Theory",tier:"K",
+pts:["c = λν (c = 3.00×10⁸ m/s). E = hν = hc/λ (h = 6.626×10⁻³⁴ J·s).","Longer wavelength → lower frequency → lower energy. Radio < IR < visible (ROYGBIV, red is low E) < UV < X-ray.","Bohr hydrogen: energy levels are quantized. An electron falling to a lower n EMITS a photon; jumping up ABSORBS one.","Photoelectric effect: light acts as particles (photons); only frequency above the threshold ejects electrons."],
+ex:"Photon energy from wavelength (watch nm → m), and emission vs absorption.",
+cf:[["Emission","Absorption","Emission: electron drops, light out. Absorption: electron jumps up, light in."]],
+hk:"Short wavelength = strong punch (high energy)."},
+{id:"Qn",n:17,d:4,t:"Quantum Numbers & Orbitals",tier:"C",
+pts:["n (shell): 1, 2, 3… size and energy.","l (subshell): 0 to n−1. 0 = s, 1 = p, 2 = d, 3 = f.","m_l: −l to +l (number of orbitals in the subshell = 2l + 1).","m_s: +½ or −½. Pauli: no two electrons share all four numbers, so max 2 electrons per orbital.","Orbitals per shell = n². Electrons per shell = 2n². Shapes: s sphere, p dumbbell, d cloverleaf."],
+ex:"Spot the impossible set of quantum numbers, or count orbitals and electrons.",
+cf:[["Orbital","Subshell","An orbital holds 2 electrons. A subshell is a group of orbitals (p subshell = 3 orbitals = 6 e⁻)."]],
+hk:"l is always LESS than n. s p d f = 0 1 2 3."},
+{id:"Ec",n:18,d:4,t:"Electron Configurations",tier:"C",
+pts:["Aufbau filling order: 1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s 4f 5d 6p.","Noble gas shorthand: Fe = [Ar] 4s² 3d⁶.","Hund's rule: fill degenerate orbitals singly first (maximizes unpaired electrons).","Exceptions: Cr = [Ar] 4s¹3d⁵ and Cu = [Ar] 4s¹3d¹⁰ (half-filled and filled d are extra stable).","Transition metal cations lose 4s electrons BEFORE 3d: Fe³⁺ = [Ar] 3d⁵.","Paramagnetic = has unpaired electrons. Diamagnetic = all paired."],
+ex:"Write configurations, count unpaired electrons, and catch the Cr/Cu and cation traps.",
+cf:[["Fills 4s first","Loses 4s first","4s fills before 3d, AND 4s empties before 3d when ions form."]],
+hk:"First in, first out: 4s goes in first and leaves first."},
+{id:"Pt",n:19,d:4,t:"Periodic Trends",tier:"C",
+pts:["Atomic radius: INCREASES down a group, DECREASES across a period (more protons pull harder).","Ionization energy and electronegativity: the opposite, increasing up and to the right (F is the most electronegative).","IE exceptions: Group 13 < Group 2 (B < Be) and Group 16 < Group 15 (O < N).","Isoelectronic ions: more protons = smaller (O²⁻ > F⁻ > Na⁺ > Mg²⁺).","Cations are smaller than their atoms; anions are larger.","Effective nuclear charge increases across a period, which drives all of this."],
+ex:"Rank atoms or ions by size, IE or electronegativity. Expect one exception question.",
+cf:[["Radius","Ionization energy","Opposite trends: big atoms hold electrons loosely (low IE)."]],
+hk:"Fluorine is the greedy king in the top right. Size grows toward francium in the bottom left."},
+{id:"Bd",n:20,d:5,t:"Ionic vs Covalent & Electronegativity",tier:"K",
+pts:["Ionic: metal + nonmetal, electron transfer. Covalent: nonmetals sharing electrons.","ΔEN: ~0–0.4 nonpolar covalent, ~0.4–1.7/2.0 polar covalent, larger = ionic (approximate cutoffs).","Lattice energy increases with higher ion charges and smaller ions (MgO >> NaCl).","Bond order: single < double < triple in strength; triple is the shortest."],
+ex:"Which bond is most polar, which compound has the greatest lattice energy.",
+cf:[["Polar bond","Polar molecule","A molecule can have polar bonds but be nonpolar overall if they cancel (CO₂)."]],
+hk:"Charge beats size for lattice energy."},
+{id:"Lw",n:21,d:5,t:"Lewis Structures, Formal Charge & Resonance",tier:"C",
+pts:["Count valence electrons (add for − charge, subtract for +).","Least electronegative atom in the center (never H). Connect with single bonds, complete outer octets, then the central atom; make multiple bonds if needed.","Formal charge = valence e⁻ − (lone-pair e⁻ + ½ bonding e⁻). Best structure: formal charges closest to 0, negative on the more electronegative atom.","Resonance: same atoms, different electron placement (NO₃⁻, O₃, CO₃²⁻). The real structure is an average.","Exceptions: B and Be are electron-deficient; period 3+ can expand the octet (SF₆, PCl₅); odd-electron molecules (NO)."],
+ex:"Count valence electrons, assign formal charge, and spot resonance or octet exceptions.",
+cf:[["Formal charge","Oxidation number","Formal charge assumes equal sharing. Oxidation number assumes the more electronegative atom takes all the electrons."]],
+hk:"Formal charge: Valence minus Dots minus Sticks (V − D − S)."},
+{id:"Vs",n:22,d:5,t:"VSEPR & Polarity",tier:"C",
+pts:["Count electron domains (bonds of any order count as ONE, plus lone pairs).","2 linear (180°), 3 trigonal planar (120°), 4 tetrahedral (109.5°), 5 trigonal bipyramidal, 6 octahedral.","Lone pairs change the SHAPE name: 4 domains with 1 lone pair = trigonal pyramidal (NH₃), with 2 = bent (H₂O, ~104.5°).","6 domains: 1 lone pair = square pyramidal, 2 = square planar (XeF₄). 5 domains: 1 = seesaw, 2 = T-shaped, 3 = linear.","Polar molecule = polar bonds AND an asymmetric shape (dipoles don't cancel)."],
+ex:"Name the molecular geometry, predict bond angles, decide if the molecule is polar.",
+cf:[["Electron geometry","Molecular geometry","Electron geometry counts lone pairs as positions. Molecular geometry describes only the atoms."]],
+hk:"Lone pairs are invisible but pushy: they squeeze bond angles smaller."},
+{id:"Hy",n:23,d:5,t:"Hybridization & Bonding Theory",tier:"K",
+pts:["Domains → hybridization: 2 = sp, 3 = sp², 4 = sp³, 5 = sp³d, 6 = sp³d².","Single bond = 1 σ. Double = 1 σ + 1 π. Triple = 1 σ + 2 π.","π bonds come from unhybridized p orbitals and block rotation.","MO theory (if covered): bond order = ½(bonding − antibonding). O₂ is paramagnetic."],
+ex:"Hybridization of the central atom and counting σ/π bonds.",
+cf:[["σ bond","π bond","σ = head-on overlap (every bond has one). π = side-by-side overlap (the extra ones in double/triple bonds)."]],
+hk:"Count domains, then spell it: 2 = sp, 3 = sp², 4 = sp³."},
+{id:"Im",n:24,d:5,t:"Intermolecular Forces",tier:"K",
+pts:["London dispersion: all molecules; bigger/more electrons = stronger.","Dipole–dipole: polar molecules.","Hydrogen bonding: H bonded directly to F, O or N interacting with a lone pair on F/O/N. Strongest IMF.","Stronger IMFs → higher boiling point, higher viscosity, lower vapor pressure.","IMFs are BETWEEN molecules; bonds are WITHIN them."],
+ex:"Rank boiling points or identify the strongest IMF present.",
+cf:[["H-bond (IMF)","Covalent bond to H","An H-bond is an attraction between molecules, much weaker than the O–H covalent bond inside water."]],
+hk:"Hydrogen bonds only happen when H is with FON (F, O, N)."}
+];
+
+/* Questions: correct answer is index 0; the app shuffles. x[i] explains option i. */
+const Q=[
+{o:"Sf",q:"How many significant figures are in 0.004050?",c:["4","3","6","7"],x:["Leading zeros don't count. 4, 0 (between nonzeros), 5 and the trailing 0 after the decimal all do: 4.","That forgets the trailing zero, which counts because there's a decimal point.","Leading zeros (0.00) are placeholders and never count.","That counts every digit, including placeholders."]},
+{o:"Sf",q:"Calculate the area: (12.52 cm)(3.1 cm). Report with correct sig figs.",c:["39 cm²","38.8 cm²","38.81 cm²","40 cm²"],x:["12.52 × 3.1 = 38.812. For ×/÷, use the fewest sig figs (3.1 has 2) → 39.","That's 3 sig figs; 3.1 only has 2.","That's 4 sig figs.","That's 1 sig fig. Too few."]},
+{o:"Sf",q:"Add: 15.02 g + 3.1 g + 0.456 g. Report correctly.",c:["18.6 g","18.58 g","19 g","18.576 g"],x:["Sum = 18.576. For +/−, use the fewest DECIMAL PLACES (3.1 has one) → 18.6 g.","That keeps two decimal places; 3.1 only has one.","That uses the sig-fig rule instead of the decimal-place rule.","That's unrounded."]},
+{o:"Da",q:"A car travels 65 mi/h. What is its speed in m/s? (1 mi = 1609 m)",c:["29 m/s","105 m/s","1.8 m/s","18 m/s"],x:["65 mi/h × 1609 m/mi × 1 h/3600 s = 29 m/s.","That's roughly km/h, not m/s (you skipped the hours-to-seconds step).","A factor was flipped somewhere.","Check the conversion chain: 65 × 1609 ÷ 3600 ≈ 29."]},
+{o:"Da",q:"Ethanol has a density of 0.789 g/mL. What is the mass of 250. mL of ethanol?",c:["197 g","317 g","0.00316 g","250. g"],x:["mass = density × volume = 0.789 g/mL × 250. mL = 197 g.","You divided by density; units would give mL²/g. Let the units guide you.","That's volume ÷ density inverted twice; the units don't work.","That assumes a density of 1.00 g/mL (water), not ethanol."]},
+{o:"Da",q:"How many cubic centimeters are in 1.0 m³?",c:["1.0 × 10⁶ cm³","1.0 × 10² cm³","1.0 × 10³ cm³","1.0 × 10⁹ cm³"],x:["1 m = 100 cm, so 1 m³ = (100 cm)³ = 10⁶ cm³.","You forgot to cube the conversion factor.","That's 10³: L to mL, not m³ to cm³.","That would be mm³ (1000³)."]},
+{o:"Da",q:"Convert a density of 4.5 g/cm³ to kg/m³.",c:["4.5 × 10³ kg/m³","4.5 kg/m³","4.5 × 10⁻³ kg/m³","4.5 × 10⁶ kg/m³"],x:["4.5 g/cm³ × (1 kg/1000 g) × (10⁶ cm³/m³) = 4.5 × 10³ kg/m³.","Units changed but the number didn't, so factors are missing.","The cm³→m³ factor was applied upside down.","You forgot the g→kg factor of 1/1000."]},
+{o:"At",q:"How many neutrons are in an atom of iron-56 (⁵⁶Fe)?",c:["30","26","56","82"],x:["Fe has Z = 26. Neutrons = A − Z = 56 − 26 = 30.","26 is the number of protons.","56 is the mass number (protons + neutrons).","That's A + Z."]},
+{o:"At",q:"Chlorine is 75.78% Cl-35 (34.969 u) and 24.22% Cl-37 (36.966 u). What is its average atomic mass?",c:["35.45 u","36.00 u","35.97 u","35.00 u"],x:["0.7578(34.969) + 0.2422(36.966) = 26.50 + 8.953 = 35.45 u.","That's a simple average of 35 and 37, which ignores abundance.","Check the weighting: Cl-35 dominates, so the answer is close to 35.","That ignores Cl-37 entirely."]},
+{o:"At",q:"An ion has 16 protons and 18 electrons. What is it?",c:["S²⁻","Ar","S²⁺","Cl⁻"],x:["16 protons = sulfur. 2 extra electrons → 2− charge.","Argon has 18 protons; protons define the element.","Losing electrons makes a positive ion; this one GAINED 2.","Chlorine has 17 protons."]},
+{o:"At",q:"Isotopes of the same element differ in their number of:",c:["Neutrons","Protons","Electrons (in the neutral atom)","Atomic number"],x:["Same protons, different neutrons → different mass numbers.","Different protons = different element.","Neutral isotopes have the same electrons (= protons).","Atomic number is the proton count, so it's identical."]},
+{o:"Nm",q:"What is the name of Fe₂(SO₄)₃?",c:["Iron(III) sulfate","Iron(II) sulfate","Diiron trisulfate","Iron(III) sulfite"],x:["3 SO₄²⁻ = 6− total, split over 2 Fe → each Fe is +3.","Iron(II) sulfate is FeSO₄.","Ionic compounds never use Greek prefixes.","Sulfite is SO₃²⁻; this has SO₄²⁻ (sulfate)."]},
+{o:"Nm",q:"What is the formula for calcium nitrate?",c:["Ca(NO₃)₂","CaNO₃","Ca₂NO₃","Ca(NO₂)₂"],x:["Ca²⁺ needs two NO₃⁻ to balance charge.","Charges don't balance: +2 and −1.","Charges don't balance: +4 and −1.","NO₂⁻ is nitrite, not nitrate."]},
+{o:"Nm",q:"What is the name of N₂O₄?",c:["Dinitrogen tetroxide","Nitrogen(IV) oxide","Nitrogen tetroxide","Dinitrogen pentoxide"],x:["Two nonmetals → Greek prefixes: di- for N₂, tetr(a)- for O₄.","Roman numerals are for ionic compounds with metals.","You need 'di' for the two N atoms.","Pent- means 5 oxygens."]},
+{o:"Nm",q:"What is the name of HClO₃(aq)?",c:["Chloric acid","Chlorous acid","Hydrochloric acid","Perchloric acid"],x:["ClO₃⁻ is chlorate; -ate → -ic acid.","Chlorous acid is HClO₂ (from chlorite).","Hydrochloric acid is HCl (no oxygen).","Perchloric acid is HClO₄."]},
+{o:"Mo",q:"What is the molar mass of Ca(OH)₂?",c:["74.10 g/mol","57.09 g/mol","58.09 g/mol","114.1 g/mol"],x:["40.08 + 2(16.00 + 1.008) = 74.10 g/mol.","That counts only one OH.","That's Ca + O + 2H; the subscript 2 applies to both O and H.","That's too high; double-check the atomic masses."]},
+{o:"Mo",q:"How many moles are in 36.0 g of H₂O?",c:["2.00 mol","0.500 mol","648 mol","1.20 × 10²⁴ mol"],x:["36.0 g ÷ 18.02 g/mol = 2.00 mol.","You divided molar mass by mass, which is upside down.","You multiplied instead of dividing.","That's the number of molecules, not moles."]},
+{o:"Mo",q:"How many molecules are in 0.250 mol of CO₂?",c:["1.51 × 10²³","6.02 × 10²³","2.41 × 10²⁴","11.0"],x:["0.250 × 6.022 × 10²³ = 1.51 × 10²³ molecules.","That's 1 mol worth.","You divided by 0.250 instead of multiplying.","That's grams (0.250 × 44.01)."]},
+{o:"Mo",q:"How many oxygen ATOMS are in 1.00 mol of Al₂(SO₄)₃?",c:["7.23 × 10²⁴","6.02 × 10²³","2.41 × 10²⁴","7.23 × 10²³"],x:["(SO₄)₃ has 4 × 3 = 12 O per formula unit → 12 mol O × 6.022 × 10²³ = 7.23 × 10²⁴.","That's the number of formula units.","That counts only 4 O (forgot the subscript 3).","The exponent is off by one: 12 × 6.022 × 10²³ = 7.23 × 10²⁴."]},
+{o:"Ef",q:"What is the percent by mass of carbon in CO₂?",c:["27.3%","33.3%","72.7%","42.9%"],x:["12.01 ÷ 44.01 × 100 = 27.3%.","That's 1 of 3 atoms. Percent composition is by MASS, not atom count.","That's the percent oxygen.","That's carbon's percent in CO, not CO₂."]},
+{o:"Ef",q:"A compound is 40.0% C, 6.71% H and 53.3% O by mass. What is its empirical formula?",c:["CH₂O","C₂H₄O","CHO","C₆H₁₂O₆"],x:["Per 100 g: C 3.33 mol, H 6.66 mol, O 3.33 mol → ÷3.33 → 1 : 2 : 1.","Ratio is off: C and O have equal moles here.","You forgot H has about twice the moles of C.","That could be a molecular formula, but empirical means the simplest ratio."]},
+{o:"Ef",q:"A compound's empirical formula is CH₂O and its molar mass is 180.2 g/mol. What is the molecular formula?",c:["C₆H₁₂O₆","C₃H₆O₃","CH₂O","C₁₂H₂₂O₁₁"],x:["CH₂O = 30.03 g/mol. 180.2 ÷ 30.03 = 6 → C₆H₁₂O₆.","That's ×3 = 90 g/mol.","That's only 30 g/mol.","That doesn't fit the CH₂O ratio (that's sucrose)."]},
+{o:"Ef",q:"In combustion analysis of a C/H/O compound, how is the mass of OXYGEN in the sample found?",c:["Sample mass minus the masses of C and H","From the mass of O₂ consumed","From the mass of H₂O produced","From the mass of CO₂ produced"],x:["C comes from CO₂, H from H₂O; oxygen is whatever's left (by difference).","O₂ is added in excess, so it doesn't tell you the sample's oxygen.","The O in H₂O comes partly from the added O₂.","The O in CO₂ comes partly from the added O₂."]},
+{o:"Rx",q:"Balance: __C₃H₈ + __O₂ → __CO₂ + __H₂O. What is the coefficient of O₂?",c:["5","3","10","4"],x:["C₃H₈ + 5O₂ → 3CO₂ + 4H₂O. O: 3(2) + 4(1) = 10 → 5 O₂.","3 is the coefficient of CO₂.","10 is the number of O atoms, not O₂ molecules.","4 is the coefficient of H₂O."]},
+{o:"Rx",q:"Balance Al + O₂ → Al₂O₃ with the smallest whole numbers. What is the SUM of the coefficients?",c:["9","6","5","4.5"],x:["4Al + 3O₂ → 2Al₂O₃ → 4 + 3 + 2 = 9.","Check: that can't balance both Al and O.","That's not balanced.","Coefficients must be whole numbers in the final answer."]},
+{o:"Rx",q:"Which equation is correctly balanced?",c:["2H₂ + O₂ → 2H₂O","H₂ + O₂ → H₂O","4Fe + O₂ → 2Fe₂O₃","N₂ + H₂ → 2NH₃"],x:["H: 4 = 4, O: 2 = 2. ✓","O: 2 on the left, 1 on the right.","Fe balances (4 = 4) but O doesn't (2 vs 6). It needs 3O₂.","H: 2 on the left vs 6 on the right. It needs 3H₂."]},
+{o:"Rx",q:"When balancing a chemical equation, you are allowed to change:",c:["Coefficients only","Subscripts only","Both coefficients and subscripts","Add new products as needed"],x:["Coefficients change HOW MANY molecules; the substances stay the same.","Changing subscripts changes the substance (H₂O → H₂O₂).","Subscripts are off limits.","The products are fixed by the reaction."]},
+{o:"St",q:"N₂ + 3H₂ → 2NH₃. How many grams of NH₃ form from 14.0 g of N₂ (excess H₂)?",c:["17.0 g","8.51 g","34.1 g","14.0 g"],x:["14.0 ÷ 28.02 = 0.500 mol N₂ → ×2 = 1.00 mol NH₃ × 17.03 = 17.0 g.","You used a 1:1 ratio; it's 1 N₂ : 2 NH₃.","Double-check: 0.500 mol N₂ makes 1.00 mol NH₃.","Mass isn't conserved per substance, only overall. Go through moles."]},
+{o:"St",q:"2H₂ + O₂ → 2H₂O. You start with 4.0 g H₂ and 16 g O₂. Which is the limiting reactant?",c:["O₂","H₂","Neither, they're in perfect ratio","Can't tell without the product mass"],x:["H₂: 1.98 mol needs 0.99 mol O₂, but there's only 0.50 mol O₂ → O₂ runs out first.","H₂ has less mass but more moles, and you need to compare moles.","Ratio would need 2:1 in moles; you have ~4:1.","You can always tell from moles and the balanced equation."]},
+{o:"St",q:"Using the same mixture (4.0 g H₂ + 16 g O₂ → H₂O), what is the maximum mass of water formed?",c:["18 g","36 g","20. g","9.0 g"],x:["O₂ is limiting: 0.50 mol O₂ → 1.0 mol H₂O × 18.02 = 18 g.","That uses H₂ as limiting.","Mass of reactants isn't all converted; H₂ is in excess.","That uses a 1:1 ratio of O₂ to H₂O."]},
+{o:"St",q:"A reaction has a theoretical yield of 25.0 g. You collect 21.3 g. What is the percent yield?",c:["85.2%","117%","21.3%","3.70%"],x:["21.3 ÷ 25.0 × 100 = 85.2%.","That's theoretical ÷ actual (flipped).","That's just the mass.","That's the difference, not a percent."]},
+{o:"Sl",q:"5.85 g of NaCl is dissolved to make 250. mL of solution. What is the molarity?",c:["0.400 M","0.0234 M","23.4 M","0.100 M"],x:["5.85 ÷ 58.44 = 0.100 mol ÷ 0.250 L = 0.400 M.","That divides by mL as a whole number (or flips the ratio).","That uses grams instead of moles.","That's the moles, not the molarity."]},
+{o:"Sl",q:"50.0 mL of 6.0 M HCl is diluted to 300. mL. What is the new concentration?",c:["1.0 M","36 M","0.17 M","6.0 M"],x:["M₁V₁ = M₂V₂ → 6.0 × 50.0 = M₂ × 300. → 1.0 M.","Dilution LOWERS concentration.","That divides the wrong way.","Adding water changes the concentration."]},
+{o:"Sl",q:"How many total moles of IONS are in 1.0 L of 0.10 M CaCl₂?",c:["0.30 mol","0.10 mol","0.20 mol","0.40 mol"],x:["Each CaCl₂ gives 1 Ca²⁺ + 2 Cl⁻ = 3 ions → 0.30 mol.","That's moles of CaCl₂ units.","That's only the Cl⁻.","Overcounted; CaCl₂ makes 3 ions."]},
+{o:"Sl",q:"20.0 mL of 0.150 M HCl exactly neutralizes 25.0 mL of NaOH. What is [NaOH]?",c:["0.120 M","0.188 M","0.150 M","0.00300 M"],x:["mol HCl = 0.0200 × 0.150 = 0.00300 = mol NaOH ÷ 0.0250 L = 0.120 M.","The volumes are flipped.","Different volumes mean different concentrations.","That's moles, not molarity."]},
+{o:"Aq",q:"Which compound is INSOLUBLE in water?",c:["AgCl","NaNO₃","KBr","(NH₄)₂SO₄"],x:["Chlorides are soluble EXCEPT with Ag⁺, Pb²⁺, Hg₂²⁺.","Nitrates and Na⁺ are always soluble.","K⁺ (Group 1) compounds are always soluble.","Ammonium compounds are always soluble."]},
+{o:"Aq",q:"What is the net ionic equation for AgNO₃(aq) + NaCl(aq)?",c:["Ag⁺(aq) + Cl⁻(aq) → AgCl(s)","Na⁺(aq) + NO₃⁻(aq) → NaNO₃(s)","AgNO₃(aq) + NaCl(aq) → AgCl(s) + NaNO₃(aq)","Ag⁺ + NO₃⁻ + Na⁺ + Cl⁻ → AgCl(s) + Na⁺ + NO₃⁻"],x:["Only the ions forming the precipitate remain; Na⁺ and NO₃⁻ are spectators.","NaNO₃ is soluble, so no precipitate forms there.","That's the molecular equation.","That's the complete ionic equation; spectators haven't been cancelled."]},
+{o:"Aq",q:"What is the net ionic equation for HCl(aq) + NaOH(aq)?",c:["H⁺(aq) + OH⁻(aq) → H₂O(l)","Na⁺(aq) + Cl⁻(aq) → NaCl(s)","HCl + NaOH → NaCl + H₂O","No reaction occurs"],x:["Strong acid + strong base: the net reaction is always H⁺ + OH⁻ → H₂O.","NaCl is soluble; those are spectators.","That's the molecular equation.","Neutralization definitely occurs."]},
+{o:"Aq",q:"Which substance is a STRONG electrolyte?",c:["KNO₃","CH₃COOH","C₆H₁₂O₆","NH₃"],x:["A soluble ionic salt fully dissociates.","Acetic acid is a weak acid (weak electrolyte).","Glucose is molecular (nonelectrolyte).","Ammonia is a weak base."]},
+{o:"Ox",q:"What is the oxidation number of Mn in KMnO₄?",c:["+7","+5","−1","+2"],x:["K = +1, O = 4(−2) = −8 → Mn = +7 so the total is 0.","Recheck: +1 + Mn − 8 = 0.","−1 is the charge of the MnO₄⁻ ion, not of Mn.","+2 is a common Mn ion, but not here."]},
+{o:"Ox",q:"Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s). Which species is OXIDIZED?",c:["Zn","Cu²⁺","Zn²⁺","Cu"],x:["Zn goes from 0 to +2: it loses electrons (OIL).","Cu²⁺ gains electrons and is reduced.","Zn²⁺ is the product of oxidation.","Cu is the product of reduction."]},
+{o:"Ox",q:"In Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s), what is the OXIDIZING agent?",c:["Cu²⁺","Zn","Zn²⁺","Cu"],x:["The oxidizing agent is reduced itself; Cu²⁺ takes Zn's electrons.","Zn is the reducing agent.","Zn²⁺ is a product.","Cu is a product."]},
+{o:"Gs",q:"A gas occupies 4.00 L at 1.00 atm. It's compressed to 2.00 atm at constant temperature. What is the new volume?",c:["2.00 L","8.00 L","0.500 L","4.00 L"],x:["Boyle: P₁V₁ = P₂V₂ → 1.00 × 4.00 = 2.00 × V₂ → 2.00 L.","Higher pressure means SMALLER volume.","Divided the wrong way.","Volume must change when P changes at constant T."]},
+{o:"Gs",q:"What volume do 2.00 mol of an ideal gas occupy at STP (273 K, 1.00 atm)?",c:["44.8 L","22.4 L","11.2 L","0.0821 L"],x:["1 mol = 22.4 L at STP → 2.00 mol = 44.8 L.","That's for 1 mol.","That's for 0.5 mol.","That's (part of) R."]},
+{o:"Gs",q:"How many moles of gas are in 3.00 L at 2.00 atm and 300. K?",c:["0.244 mol","4.10 mol","0.0244 mol","2.44 mol"],x:["n = PV/RT = (2.00)(3.00)/(0.08206 × 300.) = 0.244 mol.","That's RT/PV, which is inverted.","The decimal is off by 10.","The decimal is off by 10."]},
+{o:"Gs",q:"A mixture has 0.50 mol N₂ and 1.50 mol O₂ at a total pressure of 4.0 atm. What is the partial pressure of O₂?",c:["3.0 atm","1.0 atm","1.5 atm","4.0 atm"],x:["X(O₂) = 1.50/2.00 = 0.75 → 0.75 × 4.0 = 3.0 atm.","That's N₂'s partial pressure.","That uses moles as atm.","That's the total."]},
+{o:"Gs",q:"A 2.0 L balloon at 25 °C is heated to 75 °C at constant pressure. What is its new volume?",c:["2.3 L","6.0 L","1.7 L","2.0 L"],x:["Use Kelvin: V₂ = 2.0 × 348/298 = 2.3 L.","That used °C (75/25 = 3). Always convert to Kelvin!","Heating EXPANDS a gas.","Volume changes with temperature (Charles)."]},
+{o:"Km",q:"At the same temperature, which gas has the HIGHEST average molecular speed?",c:["H₂","O₂","CO₂","Xe"],x:["Same T = same average KE; the lightest molecule moves fastest.","Heavier than H₂.","Heavier still.","Heaviest of these, so slowest."]},
+{o:"Km",q:"Real gases deviate MOST from ideal behavior under which conditions?",c:["High pressure, low temperature","Low pressure, high temperature","Low pressure, low temperature","High temperature only"],x:["Molecules are crowded (their volume matters) and slow (attractions matter).","These are the MOST ideal conditions.","Low P keeps it close to ideal.","High T helps gases behave ideally."]},
+{o:"Th",q:"How much heat is needed to warm 50.0 g of water from 20.0 °C to 80.0 °C? (c = 4.184 J/g·°C)",c:["12.6 kJ","4.18 kJ","16.7 kJ","12.6 J"],x:["q = mcΔT = 50.0 × 4.184 × 60.0 = 12,552 J = 12.6 kJ.","That's ΔT = 20 by mistake.","That used 80 °C as ΔT.","The units are off by 1000: it's 12,600 J."]},
+{o:"Th",q:"For an EXOTHERMIC reaction, which is true?",c:["ΔH < 0 and the surroundings get warmer","ΔH > 0 and the surroundings get warmer","ΔH < 0 and the surroundings get colder","ΔH > 0 and the surroundings get colder"],x:["The system releases heat, so ΔH is negative and the surroundings warm up.","Exothermic means ΔH is negative.","Releasing heat warms the surroundings.","That describes ENDOthermic."]},
+{o:"Th",q:"In a coffee-cup calorimeter, the solution's temperature RISES during a reaction. What is true about q for the reaction?",c:["q_rxn is negative (exothermic)","q_rxn is positive (endothermic)","q_rxn = 0","q_rxn equals q_solution"],x:["The solution absorbed heat (q_soln > 0), so q_rxn = −q_soln < 0.","Rising temperature means the reaction released heat.","Heat clearly moved.","They're equal in size but opposite in sign."]},
+{o:"Th",q:"CH₄ + 2O₂ → CO₂ + 2H₂O, ΔH = −890 kJ. How much heat is released burning 8.0 g of CH₄?",c:["4.4 × 10² kJ","890 kJ","7.1 × 10³ kJ","1.8 × 10³ kJ"],x:["8.0 ÷ 16.04 = 0.50 mol × 890 kJ/mol = 4.4 × 10² kJ.","That's for a full mole (16 g).","That's 8 × 890, which treats grams as moles.","That's double the full-mole value."]},
+{o:"Hs",q:"Which substance has a standard enthalpy of formation (ΔH°f) of ZERO?",c:["O₂(g)","O₃(g)","H₂O(l)","O(g)"],x:["O₂(g) is oxygen's standard state.","Ozone isn't the standard state of oxygen.","Water is a compound.","Atomic O isn't the standard state."]},
+{o:"Hs",q:"A → B has ΔH = +50 kJ and B → C has ΔH = −80 kJ. What is ΔH for C → A?",c:["+30 kJ","−30 kJ","+130 kJ","−130 kJ"],x:["A → C = +50 − 80 = −30 kJ. Reverse it → +30 kJ.","That's A → C; you need the reverse.","The signs were combined wrong.","The signs were combined wrong."]},
+{o:"Hs",q:"Use ΔH°f (kJ/mol): CO₂(g) −393.5, H₂O(l) −285.8, CH₄(g) −74.8. Find ΔH° for CH₄ + 2O₂ → CO₂ + 2H₂O(l).",c:["−890.3 kJ","−604.5 kJ","−1039.9 kJ","+890.3 kJ"],x:["[−393.5 + 2(−285.8)] − [−74.8 + 0] = −890.3 kJ.","You forgot the coefficient 2 on H₂O.","You added the reactant term instead of subtracting it.","Products minus reactants gives a negative value; combustion is exothermic."]},
+{o:"Lt",q:"What is the energy of a photon with λ = 500. nm? (h = 6.626 × 10⁻³⁴ J·s, c = 3.00 × 10⁸ m/s)",c:["3.98 × 10⁻¹⁹ J","3.98 × 10⁻²⁸ J","6.00 × 10¹⁴ J","1.10 × 10⁻⁴⁸ J"],x:["E = hc/λ = (6.626×10⁻³⁴)(3.00×10⁸)/(500.×10⁻⁹ m) = 3.98×10⁻¹⁹ J.","You didn't convert nm to m.","That's the frequency (in s⁻¹), not energy.","You multiplied by λ instead of dividing."]},
+{o:"Lt",q:"As the wavelength of light INCREASES, its frequency and photon energy:",c:["Both decrease","Both increase","Frequency increases, energy decreases","Stay the same"],x:["c = λν, so ν goes down; E = hν, so E goes down too.","They're inversely related to wavelength.","Energy is proportional to frequency; they move together.","They must change since c is constant."]},
+{o:"Lt",q:"A hydrogen electron drops from n = 3 to n = 2. What happens?",c:["A photon is emitted (visible red light, 656 nm)","A photon is absorbed","A UV photon is emitted (Lyman series)","No light; the energy is unchanged"],x:["Dropping levels releases energy as light; 3 → 2 is the red Balmer line.","Absorption is going UP in n.","Lyman lines end at n = 1, not n = 2.","Energy levels differ, so a photon carries away the difference."]},
+{o:"Qn",q:"Which set of quantum numbers (n, l, mₗ, mₛ) is NOT allowed?",c:["2, 2, 0, +½","3, 2, −2, −½","2, 1, 1, +½","1, 0, 0, −½"],x:["l must be less than n. For n = 2, l can only be 0 or 1.","Valid: a 3d electron.","Valid: a 2p electron.","Valid: a 1s electron."]},
+{o:"Qn",q:"How many ORBITALS are in the n = 3 shell?",c:["9","3","18","6"],x:["n² = 9 (one 3s + three 3p + five 3d).","That's the number of subshells.","That's the max number of electrons (2n²).","That misses the d orbitals."]},
+{o:"Qn",q:"An electron has l = 2. Which subshell is it in?",c:["d","p","f","s"],x:["l: 0 = s, 1 = p, 2 = d, 3 = f.","p is l = 1.","f is l = 3.","s is l = 0."]},
+{o:"Qn",q:"What is the maximum number of electrons in a 4f subshell?",c:["14","7","10","32"],x:["f has 7 orbitals × 2 electrons = 14.","That's the number of orbitals.","That's a d subshell.","That's the whole n = 4 shell."]},
+{o:"Ec",q:"What is the ground-state electron configuration of Fe (Z = 26)?",c:["[Ar] 4s² 3d⁶","[Ar] 3d⁸","[Ar] 4s² 4d⁶","[Ar] 4s¹ 3d⁷"],x:["After Ar (18), 4s fills (2), then 3d (6) = 26.","4s fills before 3d in neutral atoms.","After 4s comes 3d, not 4d.","Only Cr and Cu make that kind of swap."]},
+{o:"Ec",q:"What is the ground-state configuration of copper (Z = 29)?",c:["[Ar] 4s¹ 3d¹⁰","[Ar] 4s² 3d⁹","[Ar] 3d¹¹","[Ar] 4s² 4p⁹"],x:["Exception: a filled 3d¹⁰ is extra stable, so one 4s electron moves over.","That's the 'expected' answer, but Cu is an exception.","d holds a max of 10.","4p comes after 3d, and p holds a max of 6."]},
+{o:"Ec",q:"How many unpaired electrons does a ground-state nitrogen atom have?",c:["3","1","5","0"],x:["2p³: Hund's rule puts one electron in each p orbital → 3 unpaired.","That would pair electrons too early.","N has only 5 valence electrons, and 2 are paired in 2s.","N is paramagnetic."]},
+{o:"Ec",q:"What is the electron configuration of Fe³⁺?",c:["[Ar] 3d⁵","[Ar] 4s² 3d³","[Ar] 4s² 3d⁶","[Ar] 4s¹ 3d⁴"],x:["Remove both 4s electrons first, then one 3d: 3d⁵.","Transition metals lose 4s BEFORE 3d.","That's neutral Fe.","Remove 4s electrons first."]},
+{o:"Pt",q:"Which atom has the LARGEST atomic radius?",c:["Na","Mg","S","Cl"],x:["All in period 3; radius decreases left → right, so Na is biggest.","Mg has one more proton than Na, so it's a bit smaller.","Further right means smaller.","Farthest right is the smallest."]},
+{o:"Pt",q:"Which has the HIGHEST first ionization energy?",c:["N","O","C","B"],x:["Exception! N's half-filled 2p³ is stable; O's paired 2p electron is easier to remove.","O is lower than N because of electron pairing repulsion.","C is further left, so it's lower.","B is lowest of these."]},
+{o:"Pt",q:"These ions are isoelectronic. Which is LARGEST: Na⁺, Mg²⁺, F⁻, O²⁻?",c:["O²⁻","F⁻","Na⁺","Mg²⁺"],x:["Same 10 electrons, fewest protons (8) → weakest pull → largest.","F⁻ has 9 protons, so it's slightly smaller than O²⁻.","11 protons pull the electrons in tighter.","12 protons make it the smallest."]},
+{o:"Pt",q:"Which element is the MOST electronegative?",c:["F","O","Cl","N"],x:["Fluorine (3.98) is the most electronegative element.","O is second (3.44).","Cl is below F in the group.","N is to the left of O and F."]},
+{o:"Bd",q:"Which bond is the MOST polar?",c:["O–H","C–H","N–H","C–C"],x:["ΔEN ≈ 3.44 − 2.20 = 1.24, the biggest difference here.","ΔEN ≈ 0.35, nearly nonpolar.","ΔEN ≈ 0.84, less than O–H.","ΔEN = 0, nonpolar."]},
+{o:"Bd",q:"Which compound is IONIC?",c:["MgO","SO₂","HCl","CCl₄"],x:["Metal + nonmetal → ionic.","Two nonmetals → covalent.","Polar covalent molecule.","Two nonmetals → covalent."]},
+{o:"Bd",q:"Which compound has the GREATEST lattice energy?",c:["MgO","NaCl","KBr","NaF"],x:["+2/−2 charges and small ions → the strongest attraction.","Only +1/−1.","+1/−1 and larger ions → weakest.","+1/−1; small, but charges matter more."]},
+{o:"Lw",q:"How many valence electrons are in the Lewis structure of SO₄²⁻?",c:["32","30","34","24"],x:["S 6 + O 4×6 = 30, plus 2 for the 2− charge = 32.","Forgot to add electrons for the charge.","Added 4 instead of 2 for the charge.","Only counted the O atoms."]},
+{o:"Lw",q:"What is the formal charge on N in NH₄⁺?",c:["+1","0","−1","+4"],x:["FC = 5 valence − 0 lone − ½(8 bonding) = +1.","That would be NH₃.","Check the formula: 5 − 0 − 4 = +1.","Formal charge isn't the number of bonds."]},
+{o:"Lw",q:"Which species has resonance structures?",c:["NO₃⁻","CH₄","H₂O","NH₃"],x:["The double bond can sit on any of the three O atoms → 3 resonance forms.","Only single bonds and no lone-pair alternatives.","No alternate arrangements of double bonds.","No alternate arrangements."]},
+{o:"Lw",q:"Which molecule has an EXPANDED octet on its central atom?",c:["SF₆","CF₄","NH₃","CO₂"],x:["S has 6 bonds = 12 electrons; period 3 elements can use d orbitals.","C has exactly 8.","N has exactly 8.","C has exactly 8."]},
+{o:"Vs",q:"What is the molecular geometry of NH₃?",c:["Trigonal pyramidal","Trigonal planar","Tetrahedral","Bent"],x:["4 electron domains, 1 lone pair → trigonal pyramidal (~107°).","That needs 3 domains with no lone pairs (like BF₃).","That's the ELECTRON geometry; the lone pair isn't part of the shape.","Bent has 2 lone pairs (H₂O)."]},
+{o:"Vs",q:"What are the molecular geometry and approximate bond angle of H₂O?",c:["Bent, ~104.5°","Linear, 180°","Bent, 120°","Tetrahedral, 109.5°"],x:["4 domains, 2 lone pairs → bent; lone pairs squeeze the angle below 109.5°.","Lone pairs on O prevent linearity.","120° is bent with 3 domains (like SO₂).","Tetrahedral is the electron geometry."]},
+{o:"Vs",q:"Which molecule is POLAR?",c:["H₂O","CO₂","CCl₄","BF₃"],x:["Polar O–H bonds in a bent shape don't cancel.","Linear: the two C=O dipoles cancel.","Symmetric tetrahedral: dipoles cancel.","Symmetric trigonal planar: dipoles cancel."]},
+{o:"Vs",q:"What is the molecular geometry of XeF₄?",c:["Square planar","Tetrahedral","Seesaw","Octahedral"],x:["6 domains (4 bonds + 2 lone pairs) → square planar.","Tetrahedral needs 4 domains and no lone pairs.","Seesaw is 5 domains with 1 lone pair.","Octahedral is the ELECTRON geometry."]},
+{o:"Hy",q:"What is the hybridization of carbon in CO₂?",c:["sp","sp²","sp³","sp³d"],x:["2 electron domains (two double bonds) → sp.","sp² needs 3 domains.","sp³ needs 4 domains.","sp³d needs 5 domains."]},
+{o:"Hy",q:"How many σ and π bonds are in ethylene, C₂H₄ (H₂C=CH₂)?",c:["5 σ, 1 π","4 σ, 2 π","6 σ, 0 π","4 σ, 1 π"],x:["4 C–H σ + 1 C–C σ + 1 C–C π.","The C=C has only one π.","A double bond contains a π.","Don't forget the σ in the C=C."]},
+{o:"Hy",q:"A central atom has 4 electron domains. What is its hybridization?",c:["sp³","sp²","sp","sp³d²"],x:["4 domains → sp³ (one s + three p).","That's 3 domains.","That's 2 domains.","That's 6 domains."]},
+{o:"Im",q:"Which has the HIGHEST boiling point?",c:["H₂O","H₂S","CH₄","Ne"],x:["Hydrogen bonding makes water's boiling point unusually high.","No H-bonding (S isn't F, O or N).","Nonpolar, dispersion forces only.","Dispersion only, very weak."]},
+{o:"Im",q:"What is the ONLY intermolecular force in liquid Br₂?",c:["London dispersion","Dipole–dipole","Hydrogen bonding","Ionic bonding"],x:["Br₂ is nonpolar; dispersion is the only IMF.","Needs a polar molecule.","Needs H bonded to F, O or N.","Br₂ isn't ionic."]},
+{o:"Im",q:"Which molecule can hydrogen bond with itself?",c:["CH₃OH","CH₃OCH₃","CH₄","HCl"],x:["Has an O–H bond, so H bonds to an O on a neighbor.","No H attached to O (H's are on C).","No F, O or N.","Cl isn't F, O or N."]}
+];
+
+/* Flashcards [topic, front, back] */
+const FC=[
+["Sf","Sig-fig rule for × and ÷","Answer has the FEWEST significant figures of the inputs."],
+["Sf","Sig-fig rule for + and −","Answer has the FEWEST decimal places of the inputs."],
+["Sf","Do trailing zeros count?","Only with a decimal point: 250. → 3 sf; 250 → 2 sf."],
+["Sf","Accuracy vs precision","Accuracy: close to the true value. Precision: close to each other."],
+["Da","Metric: k, c, m, μ, n","10³, 10⁻², 10⁻³, 10⁻⁶, 10⁻⁹"],
+["Da","1 mL = ?","1 cm³"],
+["Da","°C → K","K = °C + 273.15"],
+["Da","1 m³ in cm³","10⁶ cm³ (cube the factor!)"],
+["At","Mass number (A)","Protons + neutrons"],
+["At","Atomic number (Z)","Number of protons (defines the element)"],
+["At","Isotopes","Same element (protons), different number of neutrons"],
+["At","Cation vs anion","Cation: lost e⁻ (+). Anion: gained e⁻ (−)."],
+["Nm","NO₃⁻ / NO₂⁻","Nitrate / nitrite"],
+["Nm","SO₄²⁻ / SO₃²⁻","Sulfate / sulfite"],
+["Nm","PO₄³⁻","Phosphate"],
+["Nm","CO₃²⁻ / HCO₃⁻","Carbonate / bicarbonate (hydrogen carbonate)"],
+["Nm","NH₄⁺","Ammonium"],
+["Nm","C₂H₃O₂⁻","Acetate"],
+["Nm","ClO₄⁻ / ClO₃⁻ / ClO₂⁻ / ClO⁻","Perchlorate / chlorate / chlorite / hypochlorite"],
+["Nm","MnO₄⁻ / Cr₂O₇²⁻","Permanganate / dichromate"],
+["Nm","-ate acid / -ite acid","-ic acid (HNO₃ nitric) / -ous acid (HNO₂ nitrous)"],
+["Nm","Greek prefixes 1–6","mono, di, tri, tetra, penta, hexa"],
+["Mo","Avogadro's number","6.022 × 10²³ per mole"],
+["Mo","grams → moles","Divide by molar mass"],
+["Mo","moles → particles","Multiply by 6.022 × 10²³"],
+["Ef","Empirical formula steps","% → g (assume 100 g) → mol → ÷ smallest → whole numbers"],
+["Ef","Ratio ≈ 1.5 / 1.33 / 1.25","Multiply all subscripts by 2 / 3 / 4"],
+["Ef","Molecular formula","Empirical × (molar mass ÷ empirical mass)"],
+["Rx","Can you change subscripts to balance?","Never. Only coefficients."],
+["Rx","Combustion of a hydrocarbon","CₓHᵧ + O₂ → CO₂ + H₂O"],
+["Rx","5 reaction types","Synthesis, decomposition, single replacement, double replacement, combustion"],
+["St","Stoich roadmap","g A → mol A → mole ratio → mol B → g B"],
+["St","Limiting reactant","The reactant that produces the LEAST product"],
+["St","% yield","actual ÷ theoretical × 100"],
+["Sl","Molarity","mol solute ÷ L solution"],
+["Sl","Dilution equation","M₁V₁ = M₂V₂"],
+["Sl","Equivalence point (HCl + NaOH)","mol H⁺ = mol OH⁻"],
+["Aq","Always soluble","Group 1, NH₄⁺, NO₃⁻, acetate"],
+["Aq","Halide exceptions (insoluble)","Ag⁺, Pb²⁺, Hg₂²⁺ chlorides/bromides/iodides"],
+["Aq","Sulfate exceptions (insoluble)","Ba²⁺, Pb²⁺, Ca²⁺, Sr²⁺"],
+["Aq","Strong acids","HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄ (HClO₃)"],
+["Aq","Strong bases","Group 1 hydroxides + Ca, Sr, Ba hydroxides"],
+["Aq","Spectator ions","Ions unchanged on both sides; removed in the net ionic equation"],
+["Ox","OIL RIG","Oxidation Is Loss, Reduction Is Gain (of electrons)"],
+["Ox","Oxidizing agent","The species that gets REDUCED"],
+["Ox","Oxidation number of O / H / F","Usually −2 / usually +1 / always −1"],
+["Gs","Ideal gas law","PV = nRT"],
+["Gs","R (gas constant)","0.08206 L·atm/(mol·K) or 8.314 J/(mol·K)"],
+["Gs","STP molar volume","22.4 L/mol at 0 °C, 1 atm"],
+["Gs","1 atm =","760 mmHg = 760 torr = 101.325 kPa"],
+["Gs","Dalton's law","P_total = ΣP_i ; P_i = X_i · P_total"],
+["Gs","Combined gas law","P₁V₁/T₁ = P₂V₂/T₂"],
+["Km","Average KE depends on","Temperature only (Kelvin)"],
+["Km","Graham's law","rate₁/rate₂ = √(M₂/M₁)"],
+["Th","q = ?","m · c · ΔT"],
+["Th","Specific heat of water","4.184 J/g·°C"],
+["Th","Exothermic sign","ΔH < 0 (heat released)"],
+["Th","Calorimeter relation","q_rxn = −q_solution"],
+["Hs","Hess's law: reverse a reaction","Flip the sign of ΔH"],
+["Hs","ΔH°rxn from ΔH°f","Σ n ΔH°f(products) − Σ n ΔH°f(reactants)"],
+["Hs","ΔH°f of elements in standard state","0 (e.g., O₂(g), C(graphite), Fe(s))"],
+["Lt","c = ?","λν (3.00 × 10⁸ m/s)"],
+["Lt","Photon energy","E = hν = hc/λ ; h = 6.626 × 10⁻³⁴ J·s"],
+["Lt","Highest-energy visible color","Violet (shortest λ)"],
+["Qn","Allowed values of l","0 to n − 1"],
+["Qn","Allowed values of mₗ","−l to +l"],
+["Qn","Orbitals per shell / electrons per shell","n² / 2n²"],
+["Qn","Pauli exclusion principle","No two electrons share all four quantum numbers (max 2 per orbital)"],
+["Ec","Hund's rule","Fill degenerate orbitals singly before pairing"],
+["Ec","Cr configuration","[Ar] 4s¹ 3d⁵ (exception)"],
+["Ec","Cu configuration","[Ar] 4s¹ 3d¹⁰ (exception)"],
+["Ec","Transition metal ions lose which electrons first?","ns (4s) before (n−1)d"],
+["Ec","Paramagnetic","Has unpaired electrons (attracted to a magnet)"],
+["Pt","Atomic radius trend","Increases down and to the LEFT"],
+["Pt","Ionization energy trend","Increases up and to the RIGHT"],
+["Pt","IE exceptions in period 2","Be > B and N > O"],
+["Pt","Isoelectronic ions: size rule","More protons = smaller"],
+["Bd","Lattice energy increases with","Higher charges, smaller ions"],
+["Bd","Nonpolar / polar / ionic (approx. ΔEN)","< 0.4 / 0.4–1.7 / > 1.7–2.0"],
+["Lw","Formal charge","V − (lone-pair e⁻) − ½(bonding e⁻)"],
+["Lw","Resonance","Multiple valid Lewis structures; the real molecule is an average"],
+["Lw","Elements that can expand the octet","Period 3 and below (P, S, Cl, Xe…)"],
+["Vs","2/3/4/5/6 domains (no lone pairs)","Linear / trigonal planar / tetrahedral / trigonal bipyramidal / octahedral"],
+["Vs","4 domains, 1 lone pair","Trigonal pyramidal (~107°)"],
+["Vs","4 domains, 2 lone pairs","Bent (~104.5°)"],
+["Vs","6 domains, 2 lone pairs","Square planar"],
+["Vs","5 domains, 1 lone pair","Seesaw"],
+["Hy","Domains → hybridization","2 sp, 3 sp², 4 sp³, 5 sp³d, 6 sp³d²"],
+["Hy","Double bond = ?","1 σ + 1 π"],
+["Hy","Triple bond = ?","1 σ + 2 π"],
+["Im","H-bonding requires","H bonded to F, O or N"],
+["Im","IMF present in ALL molecules","London dispersion forces"],
+["Im","Stronger IMFs mean","Higher boiling point, lower vapor pressure"]
+];
+
+/* Labs. k: order (items in correct order) | match (pairs) | bal (balance equation; ans = coefficients). lab:1 = Labs tab/Overclock only */
+const PBQ=[
+{o:"Rx",k:"bal",t:"Balance: water synthesis",r:["H2","O2"],p:["H2O"],ans:[2,1,2],x:"2H₂ + O₂ → 2H₂O. Balance O first (2 on the left means 2 H₂O), then H."},
+{o:"Rx",k:"bal",t:"Balance: methane combustion",r:["CH4","O2"],p:["CO2","H2O"],ans:[1,2,1,2],x:"C first (1 CO₂), then H (2 H₂O), then O: 2 + 2 = 4 O → 2 O₂."},
+{o:"Rx",k:"bal",t:"Balance: rusting iron",r:["Fe","O2"],p:["Fe2O3"],ans:[4,3,2],x:"Get O even: 2 Fe₂O₃ has 6 O → 3 O₂; then 4 Fe."},
+{o:"Rx",k:"bal",t:"Balance: propane combustion",r:["C3H8","O2"],p:["CO2","H2O"],ans:[1,5,3,4],x:"C: 3 CO₂. H: 4 H₂O. O: 6 + 4 = 10 → 5 O₂."},
+{o:"Rx",k:"bal",lab:1,t:"Balance: aluminum + acid",r:["Al","HCl"],p:["AlCl3","H2"],ans:[2,6,2,3],x:"Cl forces 6 HCl for 2 AlCl₃; 6 H → 3 H₂; 2 Al."},
+{o:"Rx",k:"bal",lab:1,t:"Balance: neutralization with phosphate",r:["Ca(OH)2","H3PO4"],p:["Ca3(PO4)2","H2O"],ans:[3,2,1,6],x:"Ca: 3 Ca(OH)₂. PO₄: 2 H₃PO₄. H: 6 + 6 = 12 → 6 H₂O. Treat polyatomic ions as units."},
+{o:"Rx",k:"bal",lab:1,t:"Balance: ethane combustion",r:["C2H6","O2"],p:["CO2","H2O"],ans:[2,7,4,6],x:"With 1 C₂H₆ you'd need 3.5 O₂, so double everything: 2, 7, 4, 6."},
+{o:"Rx",k:"bal",lab:1,t:"Balance: potassium chlorate decomposition",r:["KClO3"],p:["KCl","O2"],ans:[2,2,3],x:"O: 2 KClO₃ has 6 O → 3 O₂; K and Cl then balance with 2 KCl."},
+{o:"Rx",k:"bal",lab:1,t:"Balance: iron ore smelting",r:["Fe2O3","CO"],p:["Fe","CO2"],ans:[1,3,2,3],x:"Each CO grabs one O. Fe₂O₃ has 3 O → 3 CO → 3 CO₂, and 2 Fe."},
+{o:"Rx",k:"bal",lab:1,t:"Balance: ammonia oxidation",r:["NH3","O2"],p:["NO","H2O"],ans:[4,5,4,6],x:"Classic: H forces 2 NH₃ → 3 H₂O; O becomes 2 + 3 = 5 → 2.5 O₂; double it all: 4, 5, 4, 6."},
+{o:"Nm",k:"match",t:"Polyatomic ion match",pairs:[["NO₃⁻","Nitrate"],["NO₂⁻","Nitrite"],["SO₄²⁻","Sulfate"],["SO₃²⁻","Sulfite"],["PO₄³⁻","Phosphate"],["CO₃²⁻","Carbonate"],["NH₄⁺","Ammonium"],["OH⁻","Hydroxide"]],x:"-ate has one more O than -ite. Ammonium is the only common polyatomic CATION."},
+{o:"Vs",k:"match",t:"VSEPR shape match",pairs:[["4 domains, 0 lone pairs","Tetrahedral"],["4 domains, 1 lone pair","Trigonal pyramidal"],["4 domains, 2 lone pairs","Bent"],["3 domains, 0 lone pairs","Trigonal planar"],["2 domains, 0 lone pairs","Linear"],["5 domains, 0 lone pairs","Trigonal bipyramidal"],["6 domains, 0 lone pairs","Octahedral"],["6 domains, 2 lone pairs","Square planar"]],x:"Start from the electron geometry (count domains), then 'erase' the lone-pair positions to name the shape."},
+{o:"Gs",k:"match",t:"Gas law match",pairs:[["P₁V₁ = P₂V₂ (constant T, n)","Boyle's law"],["V₁/T₁ = V₂/T₂ (constant P, n)","Charles's law"],["P₁/T₁ = P₂/T₂ (constant V, n)","Gay-Lussac's law"],["V₁/n₁ = V₂/n₂ (constant P, T)","Avogadro's law"],["P_total = P_A + P_B + …","Dalton's law"],["PV = nRT","Ideal gas law"]],x:"Every law here falls out of PV = nRT by holding the other variables constant."},
+{o:"Aq",k:"match",t:"Reaction type match",pairs:[["AgNO₃ + NaCl → AgCl(s) + NaNO₃","Precipitation"],["HCl + NaOH → NaCl + H₂O","Acid–base neutralization"],["Zn + CuSO₄ → ZnSO₄ + Cu","Single replacement (redox)"],["CH₄ + 2O₂ → CO₂ + 2H₂O","Combustion"],["2H₂O₂ → 2H₂O + O₂","Decomposition"],["2Na + Cl₂ → 2NaCl","Synthesis"]],x:"Look for clues: a solid forming (precipitation), water + salt (neutralization), an element swapping in (single replacement), O₂ making CO₂ + H₂O (combustion), one → many (decomposition), many → one (synthesis)."},
+{o:"Pt",k:"order",t:"Atomic radius: smallest → largest",ins:"Arrange from SMALLEST to LARGEST atomic radius.",items:["F","O","C","Si","Na","K"],x:"Radius shrinks left → right across a period and grows down a group. F is top-right (tiny), K is bottom-left (huge)."},
+{o:"St",k:"order",t:"Stoichiometry roadmap",ins:"Put the steps in order for a grams-of-A to grams-of-B problem.",items:["Grams of A","Moles of A (÷ molar mass of A)","Moles of B (× mole ratio B/A)","Grams of B (× molar mass of B)"],x:"You can never jump grams to grams. Always pass through moles, using the balanced equation's ratio in the middle."},
+{o:"Ec",k:"order",t:"Orbital filling order",ins:"Arrange the subshells in the order they fill (Aufbau).",items:["1s","2s","2p","3s","3p","4s","3d","4p","5s"],x:"Follow the diagonal rule: 4s fills before 3d, and 5s before 4d."}
+];
+
+const ELAB={
+"Da":["Explain why you multiply by density to go from mL to g, but divide to go from g to mL.","Density is g/mL. mL × (g/mL) cancels mL and leaves g. g ÷ (g/mL) = g × (mL/g) leaves mL. The units decide; you never have to memorize which way."],
+"At":["Why can't a chemical reaction turn one element into another?","The element is set by the number of protons in the nucleus. Chemical reactions only move electrons; changing protons takes a nuclear reaction."],
+"Mo":["A friend says '1 mol of O₂ and 1 mol of H₂ have the same mass.' What's wrong?","They have the same NUMBER of molecules (6.022×10²³), but different molar masses: 32.00 g vs 2.016 g."],
+"St":["Why can't you pick the limiting reactant by just comparing grams?","Different substances have different molar masses and the balanced equation uses MOLE ratios. Convert both to moles of product; the one giving less product is limiting."],
+"Sl":["You dilute a solution by adding water. What stays the same and what changes?","Moles of solute stay the same; volume goes up, so molarity goes down. That's why M₁V₁ = M₂V₂."],
+"Aq":["Why are Na⁺ and NO₃⁻ called spectators in AgNO₃ + NaCl?","They start dissolved and end dissolved, unchanged. Only Ag⁺ and Cl⁻ actually do something (form solid AgCl)."],
+"Gs":["Why must temperature be in Kelvin for gas laws?","Gas laws use proportions. Kelvin starts at absolute zero, so doubling K really doubles molecular KE. With Celsius, 0 °C would mean 'zero volume', which is nonsense."],
+"Th":["You dissolve a salt and the cup gets cold. Endothermic or exothermic? What's the sign of q for the dissolving?","Endothermic: the process absorbed heat from the water (water's q is negative), so q for the dissolving is positive (ΔH > 0)."],
+"Ec":["Why does Fe lose its 4s electrons before 3d when it becomes Fe²⁺?","Once 3d is occupied, the 4s electrons are the outermost (highest n) and are removed first, even though 4s filled first."],
+"Pt":["Explain why atomic radius decreases across a period even though electrons are added.","The added electrons go into the same shell, but each step adds a proton, so effective nuclear charge rises and pulls the shell in tighter."],
+"Lw":["How do you choose between two valid Lewis structures?","Prefer formal charges closest to zero, and put any negative formal charge on the more electronegative atom."],
+"Vs":["CO₂ has polar bonds but is a nonpolar molecule. Why?","It's linear, so the two C=O bond dipoles point in opposite directions and cancel."],
+"Im":["Why does water boil at 100 °C while H₂S (heavier!) boils at −60 °C?","Water hydrogen bonds (H on O); H₂S doesn't (S isn't F/O/N) and only has weaker dipole and dispersion forces."]
+};
+
+const CRAM={
+1:["Sig figs: ×÷ → fewest sig figs; +− → fewest decimal places.","Cube conversion factors for volume: 1 m³ = 10⁶ cm³; 1 mL = 1 cm³.","Z = protons; A = p + n; neutrons = A − Z.","Average atomic mass = Σ(fraction × mass).","Ionic: Roman numerals for transition metals, no prefixes. Molecular: prefixes.","-ate → -ic acid; -ite → -ous acid; no O → hydro-…-ic.","g ÷ molar mass = mol; mol × 6.022×10²³ = particles.","Empirical: % → g → mol → ÷ smallest → whole numbers; molecular = empirical × n."],
+2:["Balance with coefficients only; combustion = C, then H, then O.","Stoich: g → mol → ratio → mol → g.","Limiting reactant = least product; theoretical yield comes from it.","% yield = actual/theoretical × 100.","M = mol/L; M₁V₁ = M₂V₂; ions multiply (CaCl₂ → 3 ions).","Solubility: Group 1, NH₄⁺, NO₃⁻, acetate always soluble; AgCl, PbCl₂, BaSO₄ insoluble.","Net ionic: split strong electrolytes, cancel spectators.","OIL RIG; the oxidizing agent is reduced."],
+3:["PV = nRT; R = 0.08206 L·atm/mol·K; Kelvin always.","STP: 22.4 L/mol. 1 atm = 760 mmHg = 101.325 kPa.","P_i = X_i P_total.","Lighter = faster; real gases fail at high P, low T.","q = mcΔT; c(water) = 4.184 J/g·°C.","q_rxn = −q_soln; exo ΔH < 0.","Hess: reverse → flip sign; multiply → multiply ΔH.","ΔH°rxn = Σ ΔH°f(products) − Σ ΔH°f(reactants); elements = 0."],
+4:["c = λν; E = hν = hc/λ; nm → m!","Electron drops = emission; jumps up = absorption.","l < n; s p d f = 0 1 2 3; orbitals = n².","Aufbau with 4s before 3d; Hund's rule; Pauli.","Exceptions: Cr 4s¹3d⁵, Cu 4s¹3d¹⁰.","Cations lose 4s first: Fe³⁺ = [Ar]3d⁵.","Radius ↑ down and left; IE and EN ↑ up and right.","Isoelectronic: more protons = smaller; N > O and Be > B in IE."],
+5:["Metal + nonmetal = ionic; lattice energy ↑ with charge and smaller size.","Valence e⁻: add for − charge, subtract for +.","Formal charge = V − dots − sticks.","Resonance in NO₃⁻, CO₃²⁻, O₃.","VSEPR: count domains; lone pairs rename the shape.","Polar = polar bonds + asymmetric shape.","2 sp, 3 sp², 4 sp³; double = σ + π; triple = σ + 2π.","IMFs: dispersion < dipole < H-bond (H on F/O/N)."]
+};
+
+const LAST48=["Bring a calculator you've practiced on; write units on EVERY number.","Convert: mL → L, nm → m, °C → K, g → mol. Most lost points are unit slips.","Moles are the hub: never go grams to grams directly.","Limiting reactant: compute product from each reactant, take the smaller.","% yield = actual/theoretical × 100.","M₁V₁ = M₂V₂. CaCl₂ gives 3 ions.","Solubility exceptions: AgCl, PbCl₂, BaSO₄, most carbonates/phosphates/hydroxides.","Net ionic: cancel spectators; keep solids, liquids, gases, weak electrolytes.","OIL RIG; KMnO₄ Mn = +7.","PV = nRT with R = 0.08206; Kelvin!","q = mcΔT; q_rxn = −q_soln.","Hess: flip → flip sign; ΔH°f(elements) = 0.","E = hc/λ; longer λ = lower energy.","l goes 0 to n−1; impossible sets usually break this.","4s fills first AND leaves first; Cr and Cu are exceptions.","Trends: radius down-left; IE/EN up-right; N > O exception.","Valence e⁻ for ions: add for −, subtract for +.","Lone pairs: NH₃ trigonal pyramidal, H₂O bent, XeF₄ square planar.","Polar molecule = polar bonds + asymmetric shape.","H-bonding only with H–F, H–O, H–N."];
+
+const REF={consts:[["Avogadro's number","6.022 × 10²³ mol⁻¹"],["R","0.08206 L·atm/(mol·K) = 8.314 J/(mol·K)"],["h (Planck)","6.626 × 10⁻³⁴ J·s"],["c (speed of light)","3.00 × 10⁸ m/s"],["c (water, specific heat)","4.184 J/(g·°C)"],["1 atm","760 mmHg = 760 torr = 101.325 kPa"],["STP molar volume","22.4 L/mol"],["K","°C + 273.15"]],
+eqs:["PV = nRT","P₁V₁/T₁ = P₂V₂/T₂","M = mol/L ; M₁V₁ = M₂V₂","q = m·c·ΔT","ΔH°rxn = ΣnΔH°f(prod) − ΣnΔH°f(react)","c = λν ; E = hν = hc/λ","% yield = actual/theoretical × 100","Formal charge = V − L − ½B"],
+masses:[["H","1.008"],["C","12.01"],["N","14.01"],["O","16.00"],["F","19.00"],["Na","22.99"],["Mg","24.31"],["Al","26.98"],["P","30.97"],["S","32.07"],["Cl","35.45"],["K","39.10"],["Ca","40.08"],["Fe","55.85"],["Cu","63.55"],["Ag","107.9"]]};
+
+const ELEMENTS=[["H","Hydrogen"],["He","Helium"],["Li","Lithium"],["Be","Beryllium"],["B","Boron"],["C","Carbon"],["N","Nitrogen"],["O","Oxygen"],["F","Fluorine"],["Ne","Neon"],["Na","Sodium"],["Mg","Magnesium"],["Al","Aluminum"],["Si","Silicon"],["P","Phosphorus"],["S","Sulfur"],["Cl","Chlorine"],["Ar","Argon"],["K","Potassium"],["Ca","Calcium"],["Cr","Chromium"],["Mn","Manganese"],["Fe","Iron"],["Co","Cobalt"],["Ni","Nickel"],["Cu","Copper"],["Zn","Zinc"],["Br","Bromine"],["Kr","Krypton"],["Sr","Strontium"],["Ag","Silver"],["Sn","Tin"],["Sb","Antimony"],["I","Iodine"],["Xe","Xenon"],["Ba","Barium"],["W","Tungsten"],["Pt","Platinum"],["Au","Gold"],["Hg","Mercury"],["Pb","Lead"],["U","Uranium"]];
+
+{
+const $=s=>document.querySelector(s);
+const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5,KEY='chem1_molequest_v1';
+const dayStart=t=>{const d=new Date(t||Date.now());d.setHours(0,0,0,0);return d.getTime()};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/6e4),s=Math.floor(ms%6e4/1e3);return m+':'+String(s).padStart(2,'0')};
+const P=x=>Math.round(x*100)+'%';
+const letter=p=>p>=.9?'A':p>=.8?'B':p>=.7?'C':p>=.6?'D':'F';
+const fmtF=f=>esc(f).replace(/(\d+)/g,'<sub>$1</sub>');
+function parseF(f){const st=[{}];let i=0;while(i<f.length){const ch=f[i];if(ch==='('){st.push({});i++}else if(ch===')'){i++;let n='';while(/\d/.test(f[i]||''))n+=f[i++];const g=st.pop(),m=+n||1,t=st[st.length-1];for(const k in g)t[k]=(t[k]||0)+g[k]*m}else{let el=ch;i++;while(/[a-z]/.test(f[i]||''))el+=f[i++];let n='';while(/\d/.test(f[i]||''))n+=f[i++];const t=st[st.length-1];t[el]=(t[el]||0)+(+n||1)}}return st[0]}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+
+const OBJM={};OBJ.forEach(o=>{OBJM[o.id]=o});
+const QS=Q.map((x,i)=>Object.assign({},x,{id:'q'+i,kind:'q',d:OBJM[x.o].d}));
+const FS=FC.map((x,i)=>({o:x[0],f:x[1],b:x[2],id:'f'+i,kind:'f',d:OBJM[x[0]].d}));
+const PS=PBQ.map((x,i)=>Object.assign({},x,{id:'p'+i,kind:'p',d:OBJM[x.o].d}));
+const ALL={};[...QS,...FS,...PS].forEach(x=>{ALL[x.id]=x});
+const TW={C:3,K:2,S:1},TN={C:'MUST KNOW',K:'KNOW IT',S:'SKIM'};
+const PLAN=OBJ.slice().sort((a,b)=>a.n-b.n).map(o=>o.id);
+const LV=[[0,'Lab Rat'],[600,'Bench Tech'],[1800,'Titration Pro'],[4000,'Mole Master'],[8000,'Nobel Laureate']];
+const UC=['','u1','u2','u3','u4','u5'];
+
+let S,SES=null,EX=null,SP=null,CD=null,showGrid=false,confirmSub=false;
+const blank=()=>({v:1,items:{},obj:{},intro:{},elab:{},days:{},xp:0,streak:0,last:0,nt:{d:0,n:0},set:{mins:30,cap:15},exams:[],ans:0,exIP:null,best:0});
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}S=Object.assign(blank(),d&&typeof d==='object'?d:{});S.set=Object.assign({mins:30,cap:15},S.set||{});EX=S.exIP||null}
+function save(){S.exIP=EX&&!EX.done?EX:null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function today(){const k=String(dayStart());if(!S.days[k])S.days[k]={ms:0,n:0};return S.days[k]}
+function act(){const t=dayStart();if(S.last!==t){S.streak=Math.round((t-S.last)/DAY)===1?S.streak+1:1;S.last=t}}
+function newCount(){if(S.nt.d!==dayStart())S.nt={d:dayStart(),n:0};return S.nt.n}
+const liveStreak=()=>Math.round((dayStart()-S.last)/DAY)<=1?S.streak:0;
+function grade(id,q,noCount){
+ let it=S.items[id];
+ if(!it){it={ef:2.5,iv:0,r:0,due:0,l:0,n:0};S.items[id]=it;if(!noCount){newCount();S.nt.n++}}
+ it.n++;it.seen=Date.now();
+ if(q<3){it.r=0;it.iv=0;it.l++;it.due=Date.now()+10*6e4}
+ else{it.r++;it.iv=it.r===1?1:it.r===2?(q===3?2:3):Math.round(it.iv*it.ef*(q===3?.8:1));it.iv=Math.max(1,it.iv);it.due=dayStart()+it.iv*DAY+4*36e5}
+ it.ef=Math.max(1.3,Math.min(3,it.ef+(.1-(5-q)*(.08+(5-q)*.02))));
+}
+function rec(o,ok){act();const s=S.obj[o]||(S.obj[o]={a:0,c:0});s.a++;if(ok)s.c++;S.ans++;today().n++}
+function addXP(n){S.xp+=n;if(SES)SES.st.xp+=n}
+const acc=o=>{const s=S.obj[o];return s?(s.c+1)/(s.a+2):0};
+const rawAcc=o=>{const s=S.obj[o];return s&&s.a?s.c/s.a:null};
+const mast=o=>{const s=S.obj[o];if(!s||!s.a)return 0;return acc(o)*Math.min(1,s.a/6)};
+function unitM(d){let w=0,m=0;OBJ.filter(o=>o.d===d).forEach(o=>{w+=TW[o.tier];m+=TW[o.tier]*mast(o.id)});return w?m/w:0}
+function predict(){if(S.ans<50)return null;let r=UNITS.reduce((a,u)=>a+u.w/100*unitM(u.n),0);const ex=S.exams.slice(-2);if(ex.length)r=r*.5+ex.reduce((a,x)=>a+x.pct,0)/ex.length*.5;return r}
+function level(){let i=0;LV.forEach((l,j)=>{if(S.xp>=l[0])i=j});return{i:i+1,n:LV[i][1],cur:LV[i][0],nx:LV[i+1]?LV[i+1][0]:null}}
+function dueIds(){const now=Date.now();return Object.keys(S.items).filter(id=>ALL[id]&&S.items[id].due<=now).sort((a,b)=>S.items[a].due-S.items[b].due)}
+function weakList(){return OBJ.filter(o=>S.intro[o.id]&&S.obj[o.id]&&S.obj[o.id].a>=2).map(o=>({o,s:TW[o.tier]*(1-acc(o.id))})).sort((a,b)=>b.s-a.s).map(x=>x.o)}
+const introCount=()=>OBJ.filter(o=>S.intro[o.id]).length;
+function projection(){const I=introCount(),R=OBJ.length-I,sd=Object.values(S.days).filter(d=>d.n>0).length,pace=sd>=3?Math.max(.3,I/sd):1.2;return new Date(dayStart()+(Math.ceil(R/pace*7/6)+10)*DAY)}
+
+/* ---------- FX ---------- */
+function fx(k){const st=$('#stage');if(!st)return;st.classList.remove('fx-ok','fx-bad');void st.offsetWidth;st.classList.add('fx-'+k);
+ if(k==='ok'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const box=document.createElement('div');box.className='bubbles';box.innerHTML=Array.from({length:14},()=>`<i style="left:${Math.random()*100}%;width:${6+Math.random()*14}px;height:${6+Math.random()*14}px;animation-delay:${Math.random()*.35}s;animation-duration:${.9+Math.random()*.7}s"></i>`).join('');st.appendChild(box);setTimeout(()=>box.remove(),1800)}}
+
+/* ---------- session engine ---------- */
+function startSession(mode,opt){
+ opt=opt||{};const now=Date.now();
+ SES={mode,o:opt.o,start:now,last:now,st:{n:0,ok:0,xp:0},seen:new Set(),relearn:[],pending:[],cur:null,cnt:0,combo:0};
+ if(mode==='daily'){const T=(opt.mins||S.set.mins)*6e4;SES.end=now+T;SES.phase='review';SES.reviewEnd=now+T/3;SES.newEnd=SES.end-T/6}
+ if(mode==='over')SES.brk=now+27*6e4;
+ if(mode==='drill'){SES.queue=shuffle([...QS,...PS].filter(x=>x.o===opt.o)).map(x=>x.id);if(!S.intro[opt.o]){S.intro[opt.o]=now;SES.pending.push({t:'brief',o:opt.o})}}
+ if(mode==='cards')SES.queue=dueIds().filter(id=>id[0]==='f');
+ if(mode==='lab')SES.queue=[opt.id];
+ go('run');advance();
+}
+function tick(){if(!SES)return;const now=Date.now();today().ms+=Math.min(now-SES.last,5*6e4);SES.last=now}
+const card=id=>({t:ALL[id].kind,id});
+function relearnNext(){const i=SES.relearn.findIndex(r=>SES.st.n>=r.at);return i<0?null:card(SES.relearn.splice(i,1)[0].id)}
+function nextNew(ignoreCap){
+ if(!ignoreCap&&newCount()>=S.set.cap)return null;
+ const pool=[...QS,...FS,...PS].filter(x=>!x.lab&&S.intro[x.o]&&!S.items[x.id]&&!SES.seen.has(x.id));
+ if(pool.length){const o=pool.map(x=>x.o).sort((a,b)=>PLAN.indexOf(a)-PLAN.indexOf(b))[0];const g=shuffle(pool.filter(x=>x.o===o));g.sort((a,b)=>(a.kind==='p')-(b.kind==='p'));return card(g[0].id)}
+ const o=PLAN.find(id=>!S.intro[id]);if(!o)return null;S.intro[o]=Date.now();save();return{t:'brief',o};
+}
+function nextMix(allowRepeat){
+ let pool=QS.filter(x=>S.items[x.id]&&!SES.seen.has(x.id));
+ if(!pool.length&&allowRepeat){SES.seen=new Set();pool=QS.filter(x=>S.items[x.id])}
+ if(!pool.length)return null;
+ const lastO=SES.cur&&SES.cur.id?ALL[SES.cur.id].o:null,p2=pool.filter(x=>x.o!==lastO);if(p2.length)pool=p2;
+ const w=pool.map(x=>TW[OBJM[x.o].tier]*(1.25-acc(x.o)));let r=Math.random()*w.reduce((a,b)=>a+b,0);
+ for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return Object.assign(card(pool[i].id),{mix:1})}
+ return Object.assign(card(pool[pool.length-1].id),{mix:1});
+}
+function pick(){
+ const now=Date.now(),m=SES.mode;
+ if(m==='daily'&&now>=SES.end)return null;
+ if(SES.pending.length)return SES.pending.shift();
+ if(m==='over'&&now>=SES.brk){SES.brk=now+27*6e4;return{t:'break'}}
+ const rl=relearnNext();if(rl)return rl;
+ if(m==='drill'||m==='cards'||m==='lab'){const id=SES.queue.shift();return id?card(id):null}
+ if(m==='over'){
+  SES.cnt++;
+  if(SES.cnt%6===0){const ps=PS.filter(p=>S.intro[p.o]&&!SES.seen.has(p.id)).sort((a,b)=>((S.items[a.id]||{}).seen||0)-((S.items[b.id]||{}).seen||0));if(ps.length)return card(ps[0].id)}
+  const d=dueIds().find(id=>!SES.seen.has(id));if(d)return card(d);
+  return nextNew(true)||nextMix(true);
+ }
+ if(SES.phase==='review'){if(now<SES.reviewEnd){const d=dueIds().find(id=>!SES.seen.has(id));if(d)return card(d)}SES.phase='new'}
+ if(SES.phase==='new'){if(now<SES.newEnd){const n=nextNew(false);if(n)return n}SES.phase='mix'}
+ return nextMix(false);
+}
+function advance(){if(!SES)return;tick();save();const c=pick();if(!c)return finish();SES.cur=c;if(c.id)SES.seen.add(c.id);renderRun();scrollTo(0,0)}
+function finish(){if(!SES)return;tick();SES.finished=true;SES.endAt=Date.now();save();if(location.hash!=='#run')go('run');else renderRun()}
+function onAnswer(id,ok,q,xp){
+ const it=ALL[id],c=SES.cur;
+ if(c&&c.mix){if(q<3)grade(id,1)}else grade(id,q);
+ if(q<3&&SES.mode!=='lab')SES.relearn.push({id,at:SES.st.n+4});
+ SES.combo=ok&&q>=3?SES.combo+1:0;const bonus=SES.combo>=3?Math.min(SES.combo,10):0;
+ rec(it.o,ok&&q>=3);SES.st.n++;if(ok)SES.st.ok++;addXP(xp+bonus);
+ if(it.kind==='q'&&ELAB[it.o]&&SES.mode!=='lab'&&Date.now()-(S.elab[it.o]||0)>3*DAY&&Math.random()<.3){S.elab[it.o]=Date.now();SES.pending.push({t:'elab',o:it.o})}
+ save();const cb=$('#combo');if(cb){cb.textContent=SES.combo>=2?'Combo ×'+SES.combo:'';cb.classList.toggle('hot',SES.combo>=3)}
+}
+
+/* ---------- renderers ---------- */
+function head(it){const o=OBJM[it.o];return `<div class="tagrow"><span class="eltile sm ${UC[o.d]}"><small>${o.n}</small>${o.id}</span><span class="tier t-${o.tier}">${TN[o.tier]}</span><span class="dim small">${esc(o.t)}</span></div>`}
+function briefHTML(o){return `<div class="brief"><ul class="pts">${o.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><div class="box"><div class="lbl c-cy">How exams test it</div><p>${esc(o.ex)}</p></div>${o.cf.length?`<div class="box"><div class="lbl c-pk">Don't mix these up</div>${o.cf.map(c=>`<p><b>${esc(c[0])}</b> vs <b>${esc(c[1])}</b>: ${esc(c[2])}</p>`).join('')}</div>`:''}<div class="hook"><span class="lbl">Memory trick</span>${esc(o.hk)}</div></div>`}
+function renderBrief(st,id){const o=OBJM[id];st.innerHTML=`<div class="unlock"><span class="eltile big ${UC[o.d]}"><small>${o.n}</small>${o.id}<em>${esc(o.t)}</em></span><div><div class="lbl c-gr">New element discovered!</div><h2>${esc(o.t)}</h2><span class="tier t-${o.tier}">${TN[o.tier]}</span> <span class="dim small">· ~2 min read</span></div></div>${briefHTML(o)}<button class="btn pri" id="nx">Start questions</button>`;$('#nx').onclick=advance}
+function renderQ(st,it,cb){
+ const ord=shuffle(it.c.map((_,i)=>i));let sel=null;
+ st.innerHTML=head(it)+`<p class="q">${esc(it.q)}</p><div class="opts">${ord.map((i,k)=>`<button class="opt" data-i="${i}"><span class="key">${'ABCD'[k]}</span><span>${esc(it.c[i])}</span></button>`).join('')}</div><div class="conf" id="conf" hidden><div class="lbl">Lock it in: how sure are you?</div><div class="row3"><button class="btn" data-q="g">Guessed</button><button class="btn" data-q="u">Unsure</button><button class="btn" data-q="k">Knew it</button></div></div><div id="fb"></div>`;
+ $$('.opt',st).forEach(b=>b.onclick=()=>{if(st.dataset.done)return;sel=+b.dataset.i;$$('.opt',st).forEach(x=>x.classList.toggle('sel',x===b));$('#conf').hidden=false;$('#conf').scrollIntoView({block:'nearest',behavior:'smooth'})});
+ $$('#conf button',st).forEach(b=>b.onclick=()=>{
+  if(sel===null||st.dataset.done)return;st.dataset.done=1;$('#conf').hidden=true;
+  const cf=b.dataset.q,ok=sel===0,q=!ok?1:cf==='g'?2:cf==='u'?3:5,xp=!ok?2:cf==='g'?3:cf==='u'?6:10;
+  $$('.opt',st).forEach(x=>{const i=+x.dataset.i;if(i===0)x.classList.add('right');else if(i===sel)x.classList.add('wrong');x.disabled=true});
+  fx(ok?'ok':'bad');
+  $('#fb').innerHTML=`<div class="verdict ${ok?(cf==='g'?'meh':'good'):'bad'}">${ok?(cf==='g'?'Correct, but you guessed. It will come back soon.':shuffle(['Nailed it!','Reaction complete!','Stoichiometrically perfect.','That one bonded.'])[0]):'Not quite. It will come back in a few cards.'}</div><ul class="why">${ord.map((i,k)=>`<li class="${i===0?'r':i===sel?'w':''}"><b>${'ABCD'[k]}${i===0?' ✓':''}</b> ${esc(it.x[i])}</li>`).join('')}</ul><button class="btn pri" id="nx">Next</button>`;
+  cb(ok,q,xp);$('#nx').onclick=advance;$('#fb').scrollIntoView({block:'start',behavior:'smooth'});
+ });
+}
+function renderF(st,it,cb){
+ st.innerHTML=head(it)+`<button class="flash" id="rv"><span class="lbl">Recall it, then tap to reveal</span><span class="ff">${esc(it.f)}</span><span id="fbk" class="fb2" hidden>${esc(it.b)}</span></button><div class="row4" id="gr" hidden><button class="btn bad" data-q="1">Again</button><button class="btn" data-q="3">Hard</button><button class="btn" data-q="4">Good</button><button class="btn good" data-q="5">Easy</button></div>`;
+ $('#rv').onclick=()=>{$('#fbk').hidden=false;$('#rv').classList.add('on');$('#gr').hidden=false};
+ $$('#gr button',st).forEach(b=>b.onclick=()=>{const q=+b.dataset.q;if(q>=4)fx('ok');cb(q>=3,q,q===1?1:q===3?2:3);setTimeout(advance,q>=4?350:0)});
+}
+/* ---------- labs (order / match / balance) ---------- */
+function shuffleNot(a){let s,k=0;do{s=shuffle(a);k++}while(a.length>1&&k<20&&s.every((v,i)=>v===i));return s}
+function pbqInit(p){return p.k==='order'?shuffleNot(p.items.map((_,i)=>i)):p.k==='bal'?[...p.r,...p.p].map(()=>1):p.pairs.map(()=>-1)}
+function tally(p,co){const L={},R={};p.r.forEach((f,i)=>{const a=parseF(f);for(const k in a)L[k]=(L[k]||0)+a[k]*co[i]});p.p.forEach((f,i)=>{const a=parseF(f);for(const k in a)R[k]=(R[k]||0)+a[k]*co[p.r.length+i]});const els=[];[...p.r,...p.p].forEach(f=>Object.keys(parseF(f)).forEach(k=>{if(!els.includes(k))els.push(k)}));return{L,R,els}}
+function eqHTML(p,co,interactive){const sp=[...p.r,...p.p];const part=(f,i)=>`<span class="sp">${interactive?`<span class="stp"><button class="btn sm" data-m="${i}" aria-label="Decrease">−</button><b class="co">${co[i]}</b><button class="btn sm" data-p="${i}" aria-label="Increase">+</button></span>`:`<b class="co">${co[i]===1?'':co[i]}</b>`}<span class="fm">${fmtF(f)}</span></span>`;
+ return `<div class="eq">${p.r.map((f,i)=>part(f,i)).join('<span class="op">+</span>')}<span class="op arrow">→</span>${p.p.map((f,j)=>part(f,p.r.length+j)).join('<span class="op">+</span>')}</div>`}
+function tallyHTML(p,co){const t=tally(p,co);return `<div class="tally">${t.els.map(e=>{const ok=t.L[e]===t.R[e];return `<div class="tc ${ok?'r':'w'}"><b>${esc(e)}</b><span>${t.L[e]||0} | ${t.R[e]||0}</span></div>`}).join('')}</div>`}
+function pbqWidget(el,p,state,onCh){
+ if(p.k==='bal'){const draw=()=>{el.innerHTML=eqHTML(p,state,true)+`<div class="lbl">Atom count (left | right)</div>`+tallyHTML(p,state);
+   $$('[data-p]',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.p;if(state[i]<12){state[i]++;if(onCh)onCh();draw()}});
+   $$('[data-m]',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.m;if(state[i]>1){state[i]--;if(onCh)onCh();draw()}})};draw();return}
+ if(p.k==='order'){
+  const draw=()=>{el.innerHTML=`<ol class="ord">${state.map((ix,pos)=>`<li><span>${esc(p.items[ix])}</span><span class="mv"><button class="btn sm" data-u="${pos}" aria-label="Move up">▲</button><button class="btn sm" data-d="${pos}" aria-label="Move down">▼</button></span></li>`).join('')}</ol>`;
+   $$('[data-u]',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.u;if(i>0){[state[i-1],state[i]]=[state[i],state[i-1]];if(onCh)onCh();draw()}});
+   $$('[data-d]',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.d;if(i<state.length-1){[state[i+1],state[i]]=[state[i],state[i+1]];if(onCh)onCh();draw()}})};
+  draw();return}
+ const opts=p._opts||(p._opts=shuffle(p.pairs.map((_,i)=>i)));
+ el.innerHTML=`<div class="match">${p.pairs.map((pr,i)=>`<label class="mrow"><span class="ml">${esc(pr[0])}</span><select data-i="${i}"><option value="-1">Pick one…</option>${opts.map(j=>`<option value="${j}"${state[i]===j?' selected':''}>${esc(p.pairs[j][1])}</option>`).join('')}</select></label>`).join('')}</div>`;
+ $$('select',el).forEach(s=>s.onchange=()=>{state[+s.dataset.i]=+s.value;if(onCh)onCh()});
+}
+function pbqScore(p,state){
+ if(!state)return 0;
+ if(p.k==='bal'){const t=tally(p,state);if(!t.els.every(e=>t.L[e]===t.R[e]))return 0;return state.reduce(gcd)===1?1:.7}
+ if(p.k==='order'){const base=p.items.map((_,i)=>i);if([base,...(p.alt||[])].some(a=>a.every((v,i)=>v===state[i])))return 1;return state.filter((v,i)=>v===i).length/state.length}
+ return state.filter((v,i)=>v===i).length/state.length;
+}
+function pbqReveal(p,state){
+ const f=pbqScore(p,state);
+ if(p.k==='bal')return `<div class="lbl">Your answer</div>${eqHTML(p,state,false)}${tallyHTML(p,state)}${f===1?'':`<div class="lbl">${f>0?'Balanced, but not the smallest whole numbers. Lowest form:':'Balanced answer'}</div>${eqHTML(p,p.ans,false)}`}<p class="exp">${esc(p.x)}</p>`;
+ if(p.k==='order')return `<div class="lbl">Your order</div><ol class="ord rev">${state.map((ix,pos)=>`<li class="${f===1||ix===pos?'r':'w'}"><span>${esc(p.items[ix])}</span></li>`).join('')}</ol>${f===1?'':`<div class="lbl">Correct order</div><ol class="ord rev">${p.items.map(t=>`<li class="r"><span>${esc(t)}</span></li>`).join('')}</ol>`}<p class="exp">${esc(p.x)}</p>`;
+ return `<div class="match">${p.pairs.map((pr,i)=>`<div class="mrow ${state[i]===i?'r':'w'}"><span class="ml">${esc(pr[0])}</span><span>${state[i]===i?'✓ ':'✗ '}${esc(pr[1])}${state[i]!==i&&state[i]>=0?` <s class="dim">${esc(p.pairs[state[i]][1])}</s>`:''}</span></div>`).join('')}</div><p class="exp">${esc(p.x)}</p>`;
+}
+function renderP(st,p,cb){
+ const state=pbqInit(p);
+ st.innerHTML=head(p)+`<div class="lbl c-or">${p.k==='bal'?'Equation balancer':'Lab challenge'}</div><h2>${esc(p.t)}</h2><p>${p.k==='bal'?'Use + and − to set the coefficients. The atom counter turns green when an element balances. Use the smallest whole numbers.':esc(p.ins||'Match each item on the left with the right answer.')}</p><div id="pw"></div><button class="btn pri" id="sub">Check it</button><div id="fb"></div>`;
+ pbqWidget($('#pw'),p,state);
+ $('#sub').onclick=()=>{
+  if(p.k==='match'&&state.includes(-1)&&!st.dataset.warn){st.dataset.warn=1;$('#fb').innerHTML='<p class="warnt">Some items are still unanswered. Tap Check again to grade anyway.</p>';return}
+  const f=pbqScore(p,state);$('#pw').innerHTML=pbqReveal(p,state);$('#sub').remove();fx(f===1?'ok':'bad');
+  $('#fb').innerHTML=`<div class="verdict ${f===1?'good':f>=.6?'meh':'bad'}">${f===1?'Perfectly balanced!':'Score: '+P(f)}</div><button class="btn pri" id="nx">Next</button>`;
+  cb(f===1,f===1?4:f>=.6?2:1,Math.round(15*f));$('#nx').onclick=advance;
+ };
+}
+function renderElab(st,id){const e=ELAB[id],o=OBJM[id];st.innerHTML=`<div class="lbl c-pk">Explain it like a TA</div>${head({o:id})}<p class="q">${esc(e[0])}</p><textarea id="ea" rows="4" placeholder="Type your explanation (optional). Putting it in your own words is what makes it stick."></textarea><button class="btn pri" id="sh">Show model answer</button><div id="fb"></div>`;
+ $('#sh').onclick=()=>{$('#sh').remove();$('#fb').innerHTML=`<div class="box"><div class="lbl c-cy">Model answer</div><p>${esc(e[1])}</p></div><button class="btn pri" id="nx">Next</button>`;addXP(4);save();$('#nx').onclick=advance}}
+function renderBreak(st){st.innerHTML=`<div class="center"><div class="beakmini">${beaker(.6,true)}</div><h2>Cool-down period</h2><p>About 27 minutes in. Stand up, grab water, rest your eyes for 5. Your brain consolidates during breaks.</p><button class="btn pri" id="nx">Back to the bench</button></div>`;$('#nx').onclick=advance}
+function doneHTML(){
+ const s=SES.st,dur=SES.endAt-SES.start,tom=Object.values(S.items).filter(it=>it.due<dayStart()+2*DAY).length;
+ return `<section class="panel center done"><div class="beakmini">${beaker(1,true)}</div><div class="lbl c-gr">Experiment complete</div><h1>${SES.mode==='daily'?'Done for today!':'Nice work!'}</h1><div class="stats"><div><b>${s.n}</b><span>answered</span></div><div><b>${s.n?P(s.ok/s.n):'—'}</b><span>accuracy</span></div><div><b>+${s.xp}</b><span>XP</span></div><div><b>${fmt(dur)}</b><span>time</span></div><div><b>${liveStreak()}</b><span>day streak</span></div><div><b>${tom}</b><span>due by tomorrow</span></div></div><div class="row2"><button class="btn pri" id="dh">Back to lab</button><button class="btn" id="do">Keep going</button></div></section>`;
+}
+function renderRun(){
+ const v=$('#view');if(!SES){go('home');return}
+ if(SES.finished){v.innerHTML=doneHTML();$('#dh').onclick=()=>{SES=null;go('home')};$('#do').onclick=()=>startSession('over');return}
+ const c=SES.cur,lab={daily:'Daily Run',over:'Overdrive',drill:'Drill: '+(SES.o?OBJM[SES.o].t:''),cards:'Card review',lab:'Lab'}[SES.mode];
+ const ph=SES.mode==='daily'?{review:'1/3 Reviews',new:'2/3 New topic',mix:'3/3 Mixed quiz'}[SES.phase]:'';
+ v.innerHTML=`<div class="runbar"><div class="rl"><div class="rt">${esc(lab)}</div><div class="dim small">${ph?ph+' · ':''}${SES.st.n} answered <span id="combo" class="combo"></span></div></div><div class="clock" id="clock"></div><button class="btn sm" id="endS">End</button></div><section class="panel stage" id="stage"></section>`;
+ $('#endS').onclick=finish;const st=$('#stage');
+ if(c.t==='brief')renderBrief(st,c.o);
+ else if(c.t==='q')renderQ(st,ALL[c.id],(ok,q,xp)=>onAnswer(c.id,ok,q,xp));
+ else if(c.t==='f')renderF(st,ALL[c.id],(ok,q,xp)=>onAnswer(c.id,ok,q,xp));
+ else if(c.t==='p')renderP(st,ALL[c.id],(ok,q,xp)=>onAnswer(c.id,ok,q,xp));
+ else if(c.t==='elab')renderElab(st,c.o);
+ else renderBreak(st);
+ const cb=$('#combo');if(cb&&SES.combo>=2){cb.textContent='Combo ×'+SES.combo;cb.classList.toggle('hot',SES.combo>=3)}
+ updClock();
+}
+function updClock(){
+ const now=Date.now(),el=$('#clock');
+ if(el&&SES&&!SES.finished){if(SES.mode==='daily'){const r=SES.end-now;el.textContent=r>0?fmt(r):'Time! Finish this one';el.classList.toggle('over',r<=0)}else el.textContent=fmt(now-SES.start)}
+ const xc=$('#xclock');if(xc&&EX&&!EX.done){const r=EX.end-now;xc.textContent=fmt(r);xc.classList.toggle('over',r<5*6e4);if(r<=0){gradeExam();route()}}
+ const sc=$('#spclock');if(sc&&SP&&!SP.done){const r=SP.end-now;sc.textContent=Math.ceil(Math.max(0,r)/1000)+'s';if(r<=0)endSpeed()}
+}
+
+/* ---------- beaker ---------- */
+function beaker(f,small){f=Math.max(0,Math.min(1,f));const y=140-f*86;
+ return `<svg viewBox="0 0 120 150" class="beaker${small?' small':''}" aria-hidden="true"><defs><clipPath id="fl${small?'s':''}"><path d="M46 10H74V52L105 126Q110 142 95 142H25Q10 142 15 126L46 52Z"/></clipPath><linearGradient id="lq${small?'s':''}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6ff6a"/><stop offset="1" stop-color="#2bd99a"/></linearGradient></defs>
+ <g clip-path="url(#fl${small?'s':''})"><rect x="0" y="0" width="120" height="150" fill="rgba(255,255,255,.04)"/><g class="wave"><path d="M0 ${y} q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V150 H0Z" fill="url(#lq${small?'s':''})"/></g>
+ ${f>0?[22,48,70,88,36,62].map((x,i)=>`<circle class="bb" cx="${x}" cy="138" r="${2+i%3}" style="animation-delay:${i*.45}s"/>`).join(''):''}</g>
+ <path d="M46 10H74V52L105 126Q110 142 95 142H25Q10 142 15 126L46 52Z" fill="none" stroke="#e9f0ff" stroke-width="3" stroke-linejoin="round"/><path d="M40 10H80" stroke="#e9f0ff" stroke-width="4" stroke-linecap="round"/><path d="M76 70 L84 70 M80 86 L88 86 M84 102 L92 102" stroke="#e9f0ff" stroke-opacity=".45" stroke-width="2"/></svg>`}
+
+/* ---------- home ---------- */
+function renderHome(){
+ const t=today(),goal=S.set.mins*6e4,f=t.ms/goal,due=dueIds().length,nl=Math.max(0,S.set.cap-newCount()),pr=predict(),lv=level(),wk=weakList().filter(o=>o.tier==='C')[0]||OBJM[PLAN.find(id=>!S.intro[id])||PLAN[0]],ex=S.exams[S.exams.length-1],run=SES&&!SES.finished;
+ $('#view').innerHTML=`
+ <section class="hero">
+  <div class="panel launch">
+   <div class="bk">${beaker(f)}<div class="bkt"><b>${Math.round(t.ms/6e4)}</b><span>/ ${S.set.mins} min</span></div></div>
+   <div class="lgo">
+    <div class="lbl c-gr">${run?'Experiment in progress':"Today's experiment"}</div>
+    <h1>${run?'Resume your run':'Daily Run'}</h1>
+    <p class="dim">Reviews, then one new topic, then a mixed quiz. Fill the flask, then you're done.</p>
+    ${run?`<button class="btn pri big" id="resume">Resume</button>`:`<div class="chips" id="mins">${[15,30,45,60].map(m=>`<button class="chip ${m===S.set.mins?'on':''}" data-m="${m}">${m} min</button>`).join('')}</div><div class="row2"><button class="btn pri big" id="go">Start Daily Run</button><button class="btn big" id="oc">Overdrive</button></div>`}
+   </div>
+  </div>
+  <div class="kpis">
+   <div class="panel kpi k1"><span class="lbl">Due now</span><b>${due}</b><span class="dim small">${due?'reviews waiting':'all clear'}</span></div>
+   <div class="panel kpi k2"><span class="lbl">New today</span><b>${nl}</b><span class="dim small">left of ${S.set.cap}</span></div>
+   <div class="panel kpi k3"><span class="lbl">Streak</span><b>${liveStreak()}<small> days</small></b><span class="dim small">${t.n?'logged today':'study to keep it'}</span></div>
+   <div class="panel kpi k4"><span class="lbl">Predicted grade</span><b>${pr!=null?letter(pr)+'<small> '+P(pr)+'</small>':'?'}</b><span class="dim small">${pr!=null?'from your accuracy + exams':'unlocks at 50 answers ('+S.ans+')'}</span></div>
+  </div>
+ </section>
+ <section class="grid2">
+  <div class="panel"><div class="lbl">Unit mastery</div>${UNITS.map(u=>{const m=unitM(u.n);return `<div class="bar ${UC[u.n]}"><div class="bl"><span>Unit ${u.n}: ${esc(u.t)}</span><span class="dim">${P(m)}</span></div><div class="bt"><i style="width:${Math.round(m*100)}%"></i></div></div>`}).join('')}</div>
+  <div class="panel"><div class="lbl">Lab notebook</div>
+   <div class="intel"><span>Rank</span><b>Lv ${lv.i} · ${lv.n}</b></div>
+   <div class="bt xpb"><i style="width:${lv.nx?Math.round((S.xp-lv.cur)/(lv.nx-lv.cur)*100):100}%"></i></div>
+   <div class="dim small">${S.xp} XP${lv.nx?' · '+(lv.nx-S.xp)+' to '+LV[lv.i][1]:' · max rank'}</div>
+   <div class="intel"><span>Elements discovered</span><b>${introCount()}/${OBJ.length}</b></div>
+   <div class="intel"><span>On pace to finish by</span><b>${projection().toLocaleDateString(undefined,{month:'short',day:'numeric'})}</b></div>
+   <div class="intel"><span>Last exam sim</span><b>${ex?Math.round(ex.pct*100)+'% ('+letter(ex.pct)+')':'none yet'}</b></div>
+   <div class="intel"><span>Speedrun best</span><b>${S.best||0}</b></div>
+   <div class="target"><div class="lbl c-pk">Weakest reaction</div><div class="tgt"><span class="eltile sm ${UC[wk.d]}"><small>${wk.n}</small>${wk.id}</span><span>${esc(wk.t)}</span></div><button class="btn sm" data-drill="${wk.id}">Drill it</button></div>
+  </div>
+ </section>
+ <p class="dim small foot">Covers a standard General Chemistry I sequence (units, atoms and the mole, reactions, stoichiometry, gases, thermochemistry, atomic structure, bonding). All questions are original practice items, not from any OSU exam. Keep a calculator handy.</p>`;
+ if($('#resume'))$('#resume').onclick=()=>go('run');
+ $$('#mins .chip').forEach(b=>b.onclick=()=>{S.set.mins=+b.dataset.m;save();renderHome()});
+ if($('#go'))$('#go').onclick=()=>startSession('daily');
+ if($('#oc'))$('#oc').onclick=()=>startSession('over');
+ bindDrill();
+}
+function bindDrill(){$$('[data-drill]').forEach(b=>b.onclick=e=>{e.preventDefault();startSession('drill',{o:b.dataset.drill})})}
+
+/* ---------- notes (study guide) ---------- */
+function renderGuide(){
+ let nx=weakList().filter(o=>o.tier==='C').slice(0,3);if(!nx.length)nx=PLAN.filter(id=>!S.intro[id]).slice(0,3).map(id=>OBJM[id]);
+ $('#view').innerHTML=`
+ <h1>Study notes</h1>
+ <p class="dim">Every topic is an element. Tap a tile to open its notes. MUST KNOW topics carry the most exam points. Tiers are my estimate of typical Gen Chem I exam weight.</p>
+ <div class="ptable">${OBJ.map(o=>{const a=rawAcc(o.id);return `<button class="eltile ${UC[o.d]} ${S.intro[o.id]?'':'locked'}" data-open="${o.id}"><small>${o.n}</small>${o.id}<em>${esc(o.t)}</em><i class="mb" style="width:${a==null?0:Math.round(a*100)}%"></i></button>`}).join('')}</div>
+ <div class="legend">${UNITS.map(u=>`<span><i class="dot ${UC[u.n]}"></i>Unit ${u.n}</span>`).join('')}</div>
+ <section class="panel"><div class="lbl c-pk">Next up for you</div><div class="nxl">${nx.map(o=>`<div class="nxi"><div><span class="tier t-${o.tier}">${TN[o.tier]}</span> ${esc(o.t)}${rawAcc(o.id)!=null?` <span class="dim">${P(rawAcc(o.id))}</span>`:''}</div><button class="btn sm" data-drill="${o.id}">Drill</button></div>`).join('')}</div>
+ <details class="cram"><summary>Night-before-the-exam sheet</summary><ul>${LAST48.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+ <details class="cram"><summary>Formula and constants sheet</summary>${refHTML()}</details></section>
+ ${UNITS.map(u=>`<section class="panel"><h2><i class="dot ${UC[u.n]}"></i> Unit ${u.n}: ${esc(u.t)}</h2><details class="cram"><summary>1-page cram sheet: Unit ${u.n}</summary><ul>${CRAM[u.n].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+ ${OBJ.filter(o=>o.d===u.n).map(o=>`<details class="obj" id="ob-${o.id}"><summary><span class="eltile sm ${UC[o.d]}"><small>${o.n}</small>${o.id}</span><span class="ot">${esc(o.t)}</span><span class="tier t-${o.tier}">${TN[o.tier]}</span></summary>${briefHTML(o)}<button class="btn sm" data-drill="${o.id}">Drill this topic</button></details>`).join('')}</section>`).join('')}`;
+ $$('[data-open]').forEach(b=>b.onclick=()=>{const d=$('#ob-'+b.dataset.open);d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})});bindDrill();
+}
+function refHTML(){return `<div class="ref"><div class="lbl">Constants</div>${REF.consts.map(c=>`<div class="intel"><span>${esc(c[0])}</span><b>${esc(c[1])}</b></div>`).join('')}<div class="lbl">Key equations</div><div class="eqs">${REF.eqs.map(e=>`<code>${esc(e)}</code>`).join('')}</div><div class="lbl">Molar masses (g/mol)</div><div class="mm">${REF.masses.map(m=>`<span><b>${m[0]}</b>${m[1]}</span>`).join('')}</div></div>`}
+
+/* ---------- cards ---------- */
+function renderCards(){
+ const due=dueIds().filter(id=>id[0]==='f').length;
+ if(!CD)CD={d:0,i:0,fl:false,list:shuffle(FS)};
+ const c=CD.list[CD.i];
+ $('#view').innerHTML=`<h1>Flashcards</h1>
+ <section class="panel"><div class="lbl c-cy">Spaced review</div><p>${due} card${due===1?'':'s'} due. These reviews update your schedule.</p><button class="btn pri" id="rvw" ${due?'':'disabled'}>Review due cards</button></section>
+ <section class="panel"><div class="lbl">Quick-flip deck (just practice, no grading)</div>
+ <div class="chips" id="cdd"><button class="chip ${CD.d===0?'on':''}" data-d="0">All</button>${UNITS.map(u=>`<button class="chip ${CD.d===u.n?'on':''}" data-d="${u.n}">Unit ${u.n}</button>`).join('')}</div>
+ ${c?`<button class="flash ${CD.fl?'on':''}" id="flp"><span class="dim small">${esc(OBJM[c.o].t)} · ${CD.i+1}/${CD.list.length} · tap to flip</span><span class="ff">${esc(CD.fl?c.b:c.f)}</span></button>
+ <div class="row2"><button class="btn" id="cpv">Prev</button><button class="btn" id="cnx">Next</button></div>`:'<p>No cards.</p>'}</section>`;
+ $('#rvw').onclick=()=>startSession('cards');
+ $$('#cdd .chip').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;CD={d,i:0,fl:false,list:shuffle(FS.filter(x=>!d||x.d===d))};renderCards()});
+ if(c){$('#flp').onclick=()=>{CD.fl=!CD.fl;renderCards()};$('#cpv').onclick=()=>{CD.i=(CD.i-1+CD.list.length)%CD.list.length;CD.fl=false;renderCards()};$('#cnx').onclick=()=>{CD.i=(CD.i+1)%CD.list.length;CD.fl=false;renderCards()}}
+}
+
+/* ---------- labs + speedrun ---------- */
+function renderLabs(){
+ $('#view').innerHTML=`<h1>Labs</h1>
+ <section class="panel speed"><div><div class="lbl c-or">Mini-game</div><h2>Element Speedrun</h2><p class="dim">60 seconds. Symbol ↔ name. Build combos for bonus points.</p><div class="intel"><span>Personal best</span><b>${S.best||0}</b></div></div><button class="btn pri big" id="spgo">Start</button></section>
+ <h2>Equation balancer</h2><div class="labs">${PS.filter(p=>p.k==='bal').map(labCard).join('')}</div>
+ <h2>Match and order challenges</h2><div class="labs">${PS.filter(p=>p.k!=='bal').map(labCard).join('')}</div>`;
+ $('#spgo').onclick=startSpeed;
+ $$('[data-lab]').forEach(b=>b.onclick=()=>startSession('lab',{id:b.dataset.lab}));
+}
+function labCard(p){const it=S.items[p.id];return `<button class="panel lab" data-lab="${p.id}">${p.k==='bal'?`<span class="eqp">${p.r.map(fmtF).join(' + ')} → ${p.p.map(fmtF).join(' + ')}</span>`:`<b>${esc(p.t)}</b>`}<span class="dim small">${p.k==='bal'?esc(p.t.replace('Balance: ','')):esc(OBJM[p.o].t)} · ${it?(it.r>0?'solved':'retry'):'new'}</span></button>`}
+function startSpeed(){SP={end:Date.now()+60e3,score:0,combo:0,n:0,done:false};nextSpeed();go('speed')}
+function nextSpeed(){const pool=shuffle(ELEMENTS),a=pool[0],rev=Math.random()<.5;SP.q={a,rev,opts:shuffle(pool.slice(0,4))}}
+function endSpeed(){if(!SP||SP.done)return;SP.done=true;const nb=SP.score>(S.best||0);if(nb)S.best=SP.score;S.xp+=SP.score;act();save();SP.newBest=nb;if(location.hash==='#speed')renderSpeed()}
+function renderSpeed(){
+ const v=$('#view');if(!SP){go('labs');return}
+ if(SP.done){v.innerHTML=`<section class="panel center"><div class="lbl c-or">Time!</div><div class="bigscore">${SP.score}</div><h2>${SP.newBest?'New personal best!':'Best: '+S.best}</h2><p class="dim">${SP.n} answered · +${SP.score} XP</p><div class="row2"><button class="btn pri" id="again">Play again</button><button class="btn" id="back">Back to labs</button></div></section>`;$('#again').onclick=startSpeed;$('#back').onclick=()=>{SP=null;go('labs')};return}
+ const q=SP.q;
+ v.innerHTML=`<div class="runbar"><div class="rl"><div class="rt">Element Speedrun</div><div class="dim small">Score ${SP.score} <span class="combo ${SP.combo>=3?'hot':''}">${SP.combo>=2?'Combo ×'+SP.combo:''}</span></div></div><div class="clock" id="spclock"></div></div>
+ <section class="panel stage center" id="stage"><div class="lbl">${q.rev?'Which symbol is':'What element is'}</div>${q.rev?`<div class="spname">${esc(q.a[1])}</div>`:`<div class="eltile huge u1">${esc(q.a[0])}</div>`}<div class="spopts">${q.opts.map(o=>`<button class="btn big" data-e="${esc(o[0])}">${esc(q.rev?o[0]:o[1])}</button>`).join('')}</div></section>`;
+ $$('[data-e]').forEach(b=>b.onclick=()=>{if(SP.done)return;SP.n++;const ok=b.dataset.e===q.a[0];if(ok){SP.combo++;SP.score+=1+(SP.combo>=5?1:0)}else SP.combo=0;nextSpeed();renderSpeed();fx(ok?'ok':'bad')});
+ updClock();
+}
+
+/* ---------- exam sim ---------- */
+function buildExam(kind){
+ const big=kind==='mid',nq=big?40:15,mins=big?75:20,pb=big?[shuffle(PS.filter(p=>p.k==='bal'&&!p.lab))[0],shuffle(PS.filter(p=>p.k!=='bal'))[0]]:[],target=nq-pb.length,used=new Set();let qs=[];
+ UNITS.forEach(u=>{shuffle(QS.filter(q=>q.d===u.n)).slice(0,Math.round(target*u.w/100)).forEach(q=>{qs.push(q);used.add(q.id)})});
+ if(qs.length<target)qs.push(...shuffle(QS.filter(q=>!used.has(q.id))).slice(0,target-qs.length));
+ qs=shuffle(qs).slice(0,target);
+ EX={kind,items:[...pb,...qs].map(x=>({id:x.id,ans:x.kind==='p'?pbqInit(x):null,touched:false,flag:false,ord:x.kind==='q'?shuffle(x.c.map((_,i)=>i)):null})),i:0,end:Date.now()+mins*6e4,done:false};
+ showGrid=false;confirmSub=false;save();
+}
+function gradeExam(){
+ let pts=0,max=0;const dom={};
+ EX.items.forEach(e=>{const it=ALL[e.id],w=it.kind==='p'?3:1,f=it.kind==='q'?(e.ans===0?1:0):(e.touched?pbqScore(it,e.ans):0);e.f=f;pts+=w*f;max+=w;const d=dom[it.d]||(dom[it.d]={p:0,m:0});d.p+=w*f;d.m+=w;rec(it.o,f===1);if(f<1)grade(e.id,1,true);else if(!S.items[e.id])grade(e.id,4,true)});
+ const pct=pts/max;EX.done=true;EX.res={pct,dom};S.exams.push({t:Date.now(),pct,kind:EX.kind});S.xp+=EX.kind==='mid'?100:40;save();
+}
+function renderExam(){
+ const v=$('#view');
+ if(!EX){const hist=S.exams.slice(-5).reverse();
+  v.innerHTML=`<h1>Exam sim</h1><div class="examopts"><section class="panel"><div class="lbl c-cy">Quick quiz</div><h2>15 questions · 20 min</h2><p class="dim">A recitation-quiz-sized check across all units.</p><button class="btn pri" data-x="quiz">Start quiz</button></section>
+  <section class="panel"><div class="lbl c-or">Midterm sim</div><h2>40 questions · 75 min</h2><p class="dim">Includes a balancing problem and a lab challenge (worth 3 points each). Flag and come back to hard ones.</p><button class="btn pri" data-x="mid">Start midterm</button></section></div>
+  <p class="dim small">Calculator out, notes away. Missed questions go straight into your review queue. While the question bank is small, sims will repeat questions you've studied, so use them for timing practice.</p>
+  ${hist.length?`<section class="panel"><div class="lbl">Recent attempts</div>${hist.map(h=>`<div class="intel"><span>${h.kind==='mid'?'Midterm':'Quiz'} · ${new Date(h.t).toLocaleDateString()}</span><b>${Math.round(h.pct*100)}% (${letter(h.pct)})</b></div>`).join('')}</section>`:''}`;
+  $$('[data-x]').forEach(b=>b.onclick=()=>{buildExam(b.dataset.x);renderExam()});return}
+ if(EX.done){const r=EX.res,miss=EX.items.filter(e=>e.f<1);if(r.pct>=.7)setTimeout(()=>fx('ok'),50);
+  v.innerHTML=`<section class="panel center stage" id="stage"><div class="lbl c-gr">Graded</div><div class="bigscore">${Math.round(r.pct*100)}%</div><h2>Grade: ${letter(r.pct)}</h2></section>
+  <section class="panel"><div class="lbl">By unit</div>${UNITS.map(u=>{const x=r.dom[u.n];if(!x)return '';const p=x.p/x.m;return `<div class="bar ${UC[u.n]}"><div class="bl"><span>Unit ${u.n}: ${esc(u.t)}</span><span class="dim">${P(p)}</span></div><div class="bt"><i style="width:${Math.round(p*100)}%"></i></div></div>`}).join('')}</section>
+  <section class="panel"><div class="lbl">Missed (${miss.length}), now in your review queue</div>${miss.map(e=>{const it=ALL[e.id];return it.kind==='q'?`<details class="obj"><summary><span class="ot">${esc(it.q)}</span></summary><p><b>Answer:</b> ${esc(it.c[0])}</p><p>${esc(it.x[0])}</p>${e.ans!=null&&e.ans!==0?`<p class="dim">You chose: ${esc(it.c[e.ans])}. ${esc(it.x[e.ans])}</p>`:'<p class="dim">Unanswered.</p>'}</details>`:`<details class="obj"><summary><span class="ot">Lab: ${esc(it.t)} (${P(e.f)})</span></summary>${pbqReveal(it,e.ans)}</details>`}).join('')}</section>
+  <button class="btn pri" id="cx">Close results</button>`;
+  $('#cx').onclick=()=>{EX=null;save();renderExam()};return}
+ const e=EX.items[EX.i],it=ALL[e.id];
+ const answered=EX.items.filter(x=>ALL[x.id].kind==='q'?x.ans!=null:x.touched).length,flagged=EX.items.filter(x=>x.flag).length;
+ v.innerHTML=`<div class="runbar"><div class="rl"><div class="rt">${EX.kind==='mid'?'Midterm sim':'Quick quiz'}</div><div class="dim small">Q ${EX.i+1}/${EX.items.length} · ${answered} answered · ${flagged} flagged</div></div><div class="clock" id="xclock"></div><button class="btn sm ${e.flag?'flagon':''}" id="fl">${e.flag?'Flagged':'Flag'}</button></div>
+ <section class="panel stage" id="stage">${it.kind==='q'?`<p class="q">${esc(it.q)}</p><div class="opts">${e.ord.map((i,k)=>`<button class="opt ${e.ans===i?'sel':''}" data-i="${i}"><span class="key">${'ABCD'[k]}</span><span>${esc(it.c[i])}</span></button>`).join('')}</div>`:`<div class="lbl c-or">${it.k==='bal'?'Balance the equation (3 pts)':'Lab challenge (3 pts)'}</div><h2>${esc(it.t)}</h2>${it.ins?`<p>${esc(it.ins)}</p>`:''}<div id="pw"></div>`}</section>
+ <div class="exnav"><button class="btn" id="pv" ${EX.i?'':'disabled'}>Prev</button><button class="btn" id="gr">${showGrid?'Hide':'All Qs'}</button><button class="btn" id="nx" ${EX.i<EX.items.length-1?'':'disabled'}>Next</button></div>
+ ${showGrid?`<div class="panel egrid">${EX.items.map((x,k)=>`<button class="gb ${(ALL[x.id].kind==='q'?x.ans!=null:x.touched)?'a':''} ${x.flag?'f':''} ${k===EX.i?'c':''}" data-g="${k}">${k+1}</button>`).join('')}</div>`:''}
+ <div class="panel subm">${confirmSub?`<p>${EX.items.length-answered} unanswered, ${flagged} flagged. Turn it in?</p><div class="row2"><button class="btn pri" id="sy">Submit</button><button class="btn" id="sn">Keep working</button></div>`:`<button class="btn" id="sb">Turn in exam…</button>`}</div>`;
+ if(it.kind==='q')$$('.opt').forEach(b=>b.onclick=()=>{e.ans=+b.dataset.i;save();$$('.opt').forEach(x=>x.classList.toggle('sel',x===b))});
+ else pbqWidget($('#pw'),it,e.ans,()=>{e.touched=true;save()});
+ $('#fl').onclick=()=>{e.flag=!e.flag;save();renderExam()};
+ $('#pv').onclick=()=>{EX.i--;renderExam();scrollTo(0,0)};$('#nx').onclick=()=>{EX.i++;renderExam();scrollTo(0,0)};
+ $('#gr').onclick=()=>{showGrid=!showGrid;renderExam()};
+ $$('[data-g]').forEach(b=>b.onclick=()=>{EX.i=+b.dataset.g;renderExam()});
+ if($('#sb'))$('#sb').onclick=()=>{confirmSub=true;renderExam()};
+ if($('#sn'))$('#sn').onclick=()=>{confirmSub=false;renderExam()};
+ if($('#sy'))$('#sy').onclick=()=>{confirmSub=false;gradeExam();renderExam();scrollTo(0,0)};
+ updClock();
+}
+
+/* ---------- settings ---------- */
+function renderSet(){
+ $('#view').innerHTML=`<h1>Settings</h1>
+ <section class="panel"><div class="lbl">Daily Run length</div><div class="chips" id="sm">${[15,30,45,60].map(m=>`<button class="chip ${m===S.set.mins?'on':''}" data-m="${m}">${m} min</button>`).join('')}</div>
+ <div class="lbl">New cards per day</div><div class="chips" id="sc">${[8,12,15,20,30].map(m=>`<button class="chip ${m===S.set.cap?'on':''}" data-c="${m}">${m}</button>`).join('')}</div><p class="dim small">Lower = shorter reviews later. 15 fits 30–45 minutes a day. Before an exam, bump it up to cover everything faster.</p></section>
+ <section class="panel"><div class="lbl c-cy">Back up your progress</div><p class="dim small">Progress lives in this browser only. Copy the backup code to save it or move it to another device.</p><textarea id="exp" rows="3" readonly>${esc(JSON.stringify(S))}</textarea><button class="btn" id="cp">Copy backup code</button><span id="cpm" class="dim small"></span>
+ <div class="lbl">Restore</div><textarea id="imp" rows="3" placeholder="Paste a backup code"></textarea><input type="file" id="impf" accept=".json,.txt,application/json"><button class="btn" id="ib">Restore</button><p id="im" class="small"></p></section>
+ <section class="panel"><div class="lbl c-pk">Reset</div><p class="dim small">Type RESET to wipe all progress.</p><input id="rs" placeholder="RESET" autocomplete="off"><button class="btn bad" id="rb">Wipe progress</button></section>`;
+ $$('#sm .chip').forEach(b=>b.onclick=()=>{S.set.mins=+b.dataset.m;save();renderSet()});
+ $$('#sc .chip').forEach(b=>b.onclick=()=>{S.set.cap=+b.dataset.c;save();renderSet()});
+ $('#cp').onclick=()=>{const t=$('#exp');t.select();try{navigator.clipboard.writeText(t.value).then(()=>{$('#cpm').textContent=' Copied.'},()=>{$('#cpm').textContent=' Selected: copy it manually.'})}catch(e){$('#cpm').textContent=' Selected: copy it manually.'}};
+ const doImp=txt=>{try{const d=JSON.parse(txt);if(!d||typeof d!=='object'||!d.items)throw 0;S=Object.assign(blank(),d);EX=S.exIP||null;save();$('#im').textContent='Restored.';renderHdr()}catch(e){$('#im').textContent="That backup code couldn't be read."}};
+ $('#ib').onclick=()=>{const f=$('#impf').files[0];if(f){const r=new FileReader();r.onload=()=>doImp(String(r.result));r.readAsText(f)}else doImp($('#imp').value)};
+ $('#rb').onclick=()=>{if($('#rs').value.trim()==='RESET'){S=blank();EX=null;SES=null;save();go('home')}};
+}
+
+/* ---------- shell ---------- */
+function renderHdr(){const lv=level();$('#lvl').textContent='Lv '+lv.i+' '+lv.n}
+const VIEWS={home:renderHome,guide:renderGuide,cards:renderCards,labs:renderLabs,exam:renderExam,set:renderSet,run:renderRun,speed:renderSpeed};
+function go(h){if(location.hash.slice(1)!==h)location.hash=h;else route()}
+function route(){let h=location.hash.slice(1)||'home';if(!VIEWS[h])h='home';if(h==='run'&&!SES)h='home';if(h==='speed'&&!SP)h='labs';const nv={run:'home',speed:'labs'}[h]||h;$$('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));VIEWS[h]();renderHdr()}
+$('#refbtn').onclick=()=>{$('#refbody').innerHTML=refHTML();$('#ref').hidden=false};
+$('#refx').onclick=()=>{$('#ref').hidden=true};
+$('#ref').onclick=e=>{if(e.target.id==='ref')$('#ref').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ref').hidden=true});
+load();
+window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+setInterval(updClock,500);
+route();
+}
+
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+</body>
+</html>
