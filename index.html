@@ -201,6 +201,25 @@ details.obj .ot{flex:1}details.obj>.btn{margin:4px 0 14px}
  .sheet{border-radius:22px;margin-bottom:5vh}#ref{align-items:center}
 }
 @media(max-width:380px){.unlock .eltile.big{width:84px;height:96px;font-size:34px}.spopts{grid-template-columns:1fr}}
+
+.banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:inherit;text-decoration:none;border-color:var(--acc)!important}
+.banner .cdw{display:flex;align-items:baseline;gap:8px}.banner .cd{font-size:clamp(36px,8vw,50px);font-weight:800;line-height:1;color:var(--acc)}
+.okt{color:var(--acc);font-weight:700}.wrn{color:#ffb347;font-weight:700}.acc{color:var(--acc)!important}
+.qlinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.ql{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;border:1.5px solid var(--ln);background:var(--p2);color:inherit;text-decoration:none;font:inherit;text-align:left;cursor:pointer;min-height:64px}
+.ql b{font-size:19px;color:var(--acc);overflow-wrap:anywhere}.ql span{font-size:12.5px;color:var(--dim)}
+.xcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:16px}.xcard{margin:0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bdg{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:14px 10px;border:1.5px solid var(--acc);border-radius:16px;background:var(--p2)}
+.bdg.off{opacity:.38;filter:grayscale(1);border-color:var(--ln)}
+.bi{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:var(--bg);background:var(--acc);box-shadow:0 0 18px var(--acc)}
+.qrprompt{font-size:clamp(34px,9vw,56px);font-weight:800;margin:10px 0 18px;overflow-wrap:anywhere;line-height:1.1}.qrprompt.sm{font-size:clamp(20px,5vw,28px)}
+.qropts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qropts.one{grid-template-columns:1fr}.qropts .btn{min-width:0;overflow-wrap:anywhere}
+.qrscore{font-size:clamp(64px,16vw,96px);font-weight:800;line-height:1;color:var(--acc)}
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-160%);z-index:60;background:var(--p2);border:2px solid var(--acc);border-radius:16px;padding:12px 18px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .35s;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+@media(max-width:420px){.ql{padding:10px}.ql b{font-size:16px}}
+:root{--acc:var(--gr)}
 </style>
 </head>
 <body>
@@ -614,7 +633,7 @@ const UC=['','u1','u2','u3','u4','u5'];
 let S,SES=null,EX=null,SP=null,CD=null,showGrid=false,confirmSub=false;
 const blank=()=>({v:1,items:{},obj:{},intro:{},elab:{},days:{},xp:0,streak:0,last:0,nt:{d:0,n:0},set:{mins:30,cap:15},exams:[],ans:0,exIP:null,best:0});
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}S=Object.assign(blank(),d&&typeof d==='object'?d:{});S.set=Object.assign({mins:30,cap:15},S.set||{});EX=S.exIP||null}
-function save(){S.exIP=EX&&!EX.done?EX:null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){checkAch();S.exIP=EX&&!EX.done?EX:null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function today(){const k=String(dayStart());if(!S.days[k])S.days[k]={ms:0,n:0};return S.days[k]}
 function act(){const t=dayStart();if(S.last!==t){S.streak=Math.round((t-S.last)/DAY)===1?S.streak+1:1;S.last=t}}
 function newCount(){if(S.nt.d!==dayStart())S.nt={d:dayStart(),n:0};return S.nt.n}
@@ -681,13 +700,14 @@ function startSession(mode,opt){
  if(mode==='drill'){SES.queue=shuffle([...QS,...PS].filter(x=>x.o===opt.o)).map(x=>x.id);if(!S.intro[opt.o]){S.intro[opt.o]=now;SES.pending.push({t:'brief',o:opt.o})}}
  if(mode==='cards')SES.queue=dueIds().filter(id=>id[0]==='f');
  if(mode==='lab')SES.queue=[opt.id];
+ if(mode==='miss')SES.queue=shuffle(Object.keys(S.miss||{}).filter(id=>ALL[id]&&ALL[id].kind!=='f'&&!S.miss[id].fx));
  go('run');advance();
 }
 function tick(){if(!SES)return;const now=Date.now();today().ms+=Math.min(now-SES.last,5*6e4);SES.last=now}
 const card=id=>({t:ALL[id].kind,id});
 function relearnNext(){const i=SES.relearn.findIndex(r=>SES.st.n>=r.at);return i<0?null:card(SES.relearn.splice(i,1)[0].id)}
 function nextNew(ignoreCap){
- if(!ignoreCap&&newCount()>=S.set.cap)return null;
+ if(!ignoreCap&&newCount()>=capNow())return null;
  const pool=[...QS,...FS,...PS].filter(x=>!x.lab&&S.intro[x.o]&&!S.items[x.id]&&!SES.seen.has(x.id));
  if(pool.length){const o=pool.map(x=>x.o).sort((a,b)=>PLAN.indexOf(a)-PLAN.indexOf(b))[0];const g=shuffle(pool.filter(x=>x.o===o));g.sort((a,b)=>(a.kind==='p')-(b.kind==='p'));return card(g[0].id)}
  const o=PLAN.find(id=>!S.intro[id]);if(!o)return null;S.intro[o]=Date.now();save();return{t:'brief',o};
@@ -707,7 +727,8 @@ function pick(){
  if(SES.pending.length)return SES.pending.shift();
  if(m==='over'&&now>=SES.brk){SES.brk=now+27*6e4;return{t:'break'}}
  const rl=relearnNext();if(rl)return rl;
- if(m==='drill'||m==='cards'||m==='lab'){const id=SES.queue.shift();return id?card(id):null}
+ if(m==='gym')return{t:'g',g:GEN()};
+ if(m==='drill'||m==='cards'||m==='lab'||m==='miss'){const id=SES.queue.shift();return id?card(id):null}
  if(m==='over'){
   SES.cnt++;
   if(SES.cnt%6===0){const ps=PS.filter(p=>S.intro[p.o]&&!SES.seen.has(p.id)).sort((a,b)=>((S.items[a.id]||{}).seen||0)-((S.items[b.id]||{}).seen||0));if(ps.length)return card(ps[0].id)}
@@ -720,7 +741,7 @@ function pick(){
 }
 function advance(){if(!SES)return;tick();save();const c=pick();if(!c)return finish();SES.cur=c;if(c.id)SES.seen.add(c.id);renderRun();scrollTo(0,0)}
 function finish(){if(!SES)return;tick();SES.finished=true;SFX.play('done');SES.endAt=Date.now();save();if(location.hash!=='#run')go('run');else renderRun()}
-function onAnswer(id,ok,q,xp){
+function onAnswer(id,ok,q,xp){if(ALL[id]&&ALL[id].kind!=='f'){S.miss=S.miss||{};if(!ok||q<3){const mm=S.miss[id]||(S.miss[id]={n:0});mm.n++;mm.t=Date.now();mm.fx=0}else if(S.miss[id])S.miss[id].fx=1}
  const it=ALL[id],c=SES.cur;
  if(c&&c.mix){if(q<3)grade(id,1)}else grade(id,q);
  if(q<3&&SES.mode!=='lab')SES.relearn.push({id,at:SES.st.n+4});
@@ -805,7 +826,7 @@ function doneHTML(){
 function renderRun(){
  const v=$('#view');if(!SES){go('home');return}
  if(SES.finished){v.innerHTML=doneHTML();$('#dh').onclick=()=>{SES=null;go('home')};$('#do').onclick=()=>startSession('over');return}
- const c=SES.cur,lab={daily:'Daily Run',over:'Overdrive',drill:'Drill: '+(SES.o?OBJM[SES.o].t:''),cards:'Card review',lab:'Lab'}[SES.mode];
+ const c=SES.cur,lab={daily:'Daily Run',over:'Overdrive',drill:'Drill: '+(SES.o?OBJM[SES.o].t:''),cards:'Card review',lab:'Lab',miss:'Mistake drill',gym:GYMN}[SES.mode];
  const ph=SES.mode==='daily'?{review:'1/3 Reviews',new:'2/3 New topic',mix:'3/3 Mixed quiz'}[SES.phase]:'';
  v.innerHTML=`<div class="runbar"><div class="rl"><div class="rt">${esc(lab)}</div><div class="dim small">${ph?ph+' · ':''}${SES.st.n} answered <span id="combo" class="combo"></span></div></div><div class="clock" id="clock"></div><button class="btn sm" id="endS">End</button></div><section class="panel stage" id="stage"></section>`;
  $('#endS').onclick=finish;const st=$('#stage');
@@ -813,6 +834,7 @@ function renderRun(){
  else if(c.t==='q')renderQ(st,ALL[c.id],(ok,q,xp)=>onAnswer(c.id,ok,q,xp));
  else if(c.t==='f')renderF(st,ALL[c.id],(ok,q,xp)=>onAnswer(c.id,ok,q,xp));
  else if(c.t==='p')renderP(st,ALL[c.id],(ok,q,xp)=>onAnswer(c.id,ok,q,xp));
+ else if(c.t==='g')renderQ(st,c.g,(ok,q,xp)=>onGen(c.g.o,ok,q,xp));
  else if(c.t==='elab')renderElab(st,c.o);
  else renderBreak(st);
  const cb=$('#combo');if(cb&&SES.combo>=2){cb.textContent='Combo ×'+SES.combo;cb.classList.toggle('hot',SES.combo>=3)}
@@ -834,9 +856,9 @@ function beaker(f,small){f=Math.max(0,Math.min(1,f));const y=140-f*86;
 
 /* ---------- home ---------- */
 function renderHome(){
- const t=today(),goal=S.set.mins*6e4,f=t.ms/goal,due=dueIds().length,nl=Math.max(0,S.set.cap-newCount()),pr=predict(),lv=level(),wk=weakList().filter(o=>o.tier==='C')[0]||OBJM[PLAN.find(id=>!S.intro[id])||PLAN[0]],ex=S.exams[S.exams.length-1],run=SES&&!SES.finished;
+ const t=today(),goal=S.set.mins*6e4,f=t.ms/goal,due=dueIds().length,nl=Math.max(0,capNow()-newCount()),pr=predict(),lv=level(),wk=weakList().filter(o=>o.tier==='C')[0]||OBJM[PLAN.find(id=>!S.intro[id])||PLAN[0]],ex=S.exams[S.exams.length-1],run=SES&&!SES.finished;
  $('#view').innerHTML=`
- <section class="hero">
+ ${homeExtras()}<section class="hero">
   <div class="panel launch">
    <div class="bk">${beaker(f)}<div class="bkt"><b>${Math.round(t.ms/6e4)}</b><span>/ ${S.set.mins} min</span></div></div>
    <div class="lgo">
@@ -848,7 +870,7 @@ function renderHome(){
   </div>
   <div class="kpis">
    <div class="panel kpi k1"><span class="lbl">Due now</span><b>${due}</b><span class="dim small">${due?'reviews waiting':'all clear'}</span></div>
-   <div class="panel kpi k2"><span class="lbl">New today</span><b>${nl}</b><span class="dim small">left of ${S.set.cap}</span></div>
+   <div class="panel kpi k2"><span class="lbl">New today</span><b>${nl}</b><span class="dim small">left of ${capNow()}</span></div>
    <div class="panel kpi k3"><span class="lbl">Streak</span><b>${liveStreak()}<small> days</small></b><span class="dim small">${t.n?'logged today':'study to keep it'}</span></div>
    <div class="panel kpi k4"><span class="lbl">Predicted grade</span><b>${pr!=null?letter(pr)+'<small> '+P(pr)+'</small>':'?'}</b><span class="dim small">${pr!=null?'from your accuracy + exams':'unlocks at 50 answers ('+S.ans+')'}</span></div>
   </div>
@@ -910,7 +932,7 @@ function renderCards(){
 
 /* ---------- labs + speedrun ---------- */
 function renderLabs(){
- $('#view').innerHTML=`<h1>Labs</h1>
+ $('#view').innerHTML=`<h1>Labs</h1>${labsExtras()}
  <section class="panel speed"><div><div class="lbl c-or">Mini-game</div><h2>Element Speedrun</h2><p class="dim">60 seconds. Symbol ↔ name. Build combos for bonus points.</p><div class="intel"><span>Personal best</span><b>${S.best||0}</b></div></div><button class="btn pri big" id="spgo">Start</button></section>
  <h2>Equation balancer</h2><div class="labs">${PS.filter(p=>p.k==='bal').map(labCard).join('')}</div>
  <h2>Match and order challenges</h2><div class="labs">${PS.filter(p=>p.k!=='bal').map(labCard).join('')}</div>`;
@@ -942,7 +964,7 @@ function buildExam(kind){
 }
 function gradeExam(){
  let pts=0,max=0;const dom={};
- EX.items.forEach(e=>{const it=ALL[e.id],w=it.kind==='p'?3:1,f=it.kind==='q'?(e.ans===0?1:0):(e.touched?pbqScore(it,e.ans):0);e.f=f;pts+=w*f;max+=w;const d=dom[it.d]||(dom[it.d]={p:0,m:0});d.p+=w*f;d.m+=w;rec(it.o,f===1);if(f<1)grade(e.id,1,true);else if(!S.items[e.id])grade(e.id,4,true)});
+ EX.items.forEach(e=>{const it=ALL[e.id],w=it.kind==='p'?3:1,f=it.kind==='q'?(e.ans===0?1:0):(e.touched?pbqScore(it,e.ans):0);e.f=f;pts+=w*f;max+=w;const d=dom[it.d]||(dom[it.d]={p:0,m:0});d.p+=w*f;d.m+=w;rec(it.o,f===1);if(f<1){grade(e.id,1,true);S.miss=S.miss||{};const mm=S.miss[e.id]||(S.miss[e.id]={n:0});mm.n++;mm.t=Date.now();mm.fx=0}else if(!S.items[e.id])grade(e.id,4,true)});
  const pct=pts/max;EX.done=true;SFX.play('done');EX.res={pct,dom};S.exams.push({t:Date.now(),pct,kind:EX.kind});S.xp+=EX.kind==='mid'?100:40;save();
 }
 function renderExam(){
@@ -978,10 +1000,111 @@ function renderExam(){
  updClock();
 }
 
+
+const GYMN='Calc Gym',GYMT='Unlimited calculation practice',GYMD='Moles, stoichiometry, molarity, dilution, gas laws, q = mcΔT and photon energy, with new numbers every time. Keep a calculator out.';
+const RXS=[{eq:'N₂ + 3H₂ → 2NH₃',A:'N₂',MA:28.02,B:'NH₃',MB:17.03,a:1,b:2},{eq:'2H₂ + O₂ → 2H₂O',A:'O₂',MA:32.00,B:'H₂O',MB:18.02,a:1,b:2},{eq:'CH₄ + 2O₂ → CO₂ + 2H₂O',A:'CH₄',MA:16.04,B:'H₂O',MB:18.02,a:1,b:2},{eq:'2Al + 3Cl₂ → 2AlCl₃',A:'Cl₂',MA:70.90,B:'AlCl₃',MB:133.33,a:3,b:2},{eq:'C₃H₈ + 5O₂ → 3CO₂ + 4H₂O',A:'C₃H₈',MA:44.10,B:'CO₂',MB:44.01,a:1,b:3},{eq:'2KClO₃ → 2KCl + 3O₂',A:'KClO₃',MA:122.55,B:'O₂',MB:32.00,a:2,b:3}];
+const GENS=[
+()=>{const [f,M]=PK([['H₂O',18.02],['CO₂',44.01],['NaCl',58.44],['CaCO₃',100.09],['C₆H₁₂O₆',180.16],['NH₃',17.03],['O₂',32.00]]),m=RN(5,150,.1),n=m/M;
+ return mk('Mo',`How many moles are in ${m.toFixed(1)} g of ${f}? (molar mass ${M.toFixed(2)} g/mol)`,[n,m*M,M/m,n*6.022e23],'mol',[`n = mass ÷ molar mass = ${m.toFixed(1)} ÷ ${M.toFixed(2)} = ${sig(n)} mol.`,'You multiplied by the molar mass instead of dividing.','That is molar mass ÷ mass, which is upside down.','That is the number of particles (× 6.022×10²³), not moles.'])},
+()=>{const r=PK(RXS),m=RN(2,60,.1),nA=m/r.MA,ans=nA*r.b/r.a*r.MB;
+ return mk('St',`${r.eq}. How many grams of ${r.B} form from ${m.toFixed(1)} g of ${r.A} (other reactants in excess)? Molar masses: ${r.A} ${r.MA.toFixed(2)}, ${r.B} ${r.MB.toFixed(2)} g/mol.`,[ans,nA*r.MB,nA*r.a/r.b*r.MB,m],'g',[`${m.toFixed(1)} g ÷ ${r.MA.toFixed(2)} = ${sig(nA)} mol ${r.A} → × ${r.b}/${r.a} = ${sig(nA*r.b/r.a)} mol ${r.B} → × ${r.MB.toFixed(2)} = ${sig(ans)} g.`,'You skipped the mole ratio from the balanced equation.','The mole ratio is flipped: use product coefficient ÷ reactant coefficient.','Mass is not conserved per substance. Convert through moles.'])},
+()=>{const [f,M]=PK([['NaCl',58.44],['KCl',74.55],['NaOH',40.00],['KNO₃',101.10],['C₆H₁₂O₆',180.16]]),g=RN(1,40,.01),mL=PK([100,250,500,750,1000]),n=g/M,ans=n/(mL/1000);
+ return mk('Sl',`${g.toFixed(2)} g of ${f} (${M.toFixed(2)} g/mol) is dissolved to make ${mL} mL of solution. What is the molarity?`,[ans,n/mL,g/(mL/1000),n],'M',[`mol = ${g.toFixed(2)} ÷ ${M.toFixed(2)} = ${sig(n)} mol; M = ${sig(n)} ÷ ${(mL/1000).toFixed(3)} L = ${sig(ans)} M.`,'You divided by mL instead of liters.','That is grams per liter, not moles per liter.','That is the moles of solute, not the concentration.'])},
+()=>{const M1=PK([0.500,1.00,2.00,3.00,6.00,12.0]),V1=PK([10.0,20.0,25.0,50.0,100.0]),V2=V1*PK([2,4,5,8,10]),ans=M1*V1/V2;
+ return mk('Sl',`${V1.toFixed(1)} mL of ${sig(M1)} M HCl is diluted to a final volume of ${V2.toFixed(1)} mL. What is the new concentration?`,[ans,M1*V2/V1,M1,M1*V1/(V2+V1)],'M',[`M₂ = M₁V₁ ÷ V₂ = ${sig(M1)} × ${V1.toFixed(1)} ÷ ${V2.toFixed(1)} = ${sig(ans)} M.`,'Flipped: dilution makes the solution weaker, not stronger.','Adding water changes the concentration.','The final volume is '+V2.toFixed(1)+' mL. Don’t add the volumes.'])},
+()=>{const P=RN(.5,3,.05),V=RN(1,20,.1),Tc=RN(5,100,1),T=Tc+273.15,n=P*V/(0.08206*T);
+ return mk('Gs',`How many moles of gas occupy ${V.toFixed(1)} L at ${P.toFixed(2)} atm and ${Tc} °C?`,[n,P*V/(0.08206*Tc),0.08206*T/(P*V),P*V*0.08206/T],'mol',[`n = PV/RT = (${P.toFixed(2)})(${V.toFixed(1)}) ÷ (0.08206 × ${T.toFixed(2)} K) = ${sig(n)} mol.`,'You used °C. Gas laws need Kelvin.','That is RT/PV, which is inverted.','R belongs in the denominator.'])},
+()=>{const V1=RN(1,10,.1),T1=RN(5,40,1),T2=RN(50,150,1),ans=V1*(T2+273.15)/(T1+273.15);
+ return mk('Gs',`A ${V1.toFixed(1)} L balloon at ${T1} °C is heated to ${T2} °C at constant pressure. What is its new volume?`,[ans,V1*T2/T1,V1*(T1+273.15)/(T2+273.15),V1*2],'L',[`Charles: V₂ = V₁ × T₂/T₁ (Kelvin) = ${V1.toFixed(1)} × ${(T2+273.15).toFixed(2)} ÷ ${(T1+273.15).toFixed(2)} = ${sig(ans)} L.`,'You used °C. Always convert to Kelvin.','The temperature ratio is flipped; heating expands the gas.','Doubling isn’t the rule. Use the Kelvin ratio.'])},
+()=>{const m=RN(20,500,1),T1=RN(10,30,.1),T2=RN(40,95,.1),dT=T2-T1,q=m*4.184*dT/1000;
+ return mk('Th',`How much heat is needed to warm ${m} g of water from ${T1.toFixed(1)} °C to ${T2.toFixed(1)} °C? (c = 4.184 J/g·°C)`,[q,q*1000,m*4.184*T2/1000,m*dT/1000],'kJ',[`q = mcΔT = ${m} × 4.184 × ${dT.toFixed(1)} = ${sig(q*1000)} J = ${sig(q)} kJ.`,'That is the answer in J labeled as kJ. Divide by 1000.','You used the final temperature instead of ΔT.','You forgot the specific heat (4.184).'])},
+()=>{const L=RN(200,750,1),E=6.626e-34*3.00e8/(L*1e-9);
+ return mk('Lt',`What is the energy of one photon of light with λ = ${L} nm? (h = 6.626 × 10⁻³⁴ J·s, c = 3.00 × 10⁸ m/s)`,[E,6.626e-34*3.00e8/L,3.00e8/(L*1e-9),6.626e-34*3.00e8*L*1e-9],'J',[`E = hc/λ = (6.626×10⁻³⁴)(3.00×10⁸) ÷ (${L}×10⁻⁹ m) = ${sig(E)} J.`,'You did not convert nm to m.','That is the frequency (s⁻¹), not energy.','You multiplied by λ instead of dividing.'])}
+];
+const DECKS=[{id:'ions',name:'Polyatomic Ion Speedrun',ask:'Name this ion',revAsk:'Which formula is this?',items:[['NO₃⁻','Nitrate'],['NO₂⁻','Nitrite'],['SO₄²⁻','Sulfate'],['SO₃²⁻','Sulfite'],['PO₄³⁻','Phosphate'],['CO₃²⁻','Carbonate'],['HCO₃⁻','Bicarbonate'],['NH₄⁺','Ammonium'],['OH⁻','Hydroxide'],['C₂H₃O₂⁻','Acetate'],['ClO₄⁻','Perchlorate'],['ClO₃⁻','Chlorate'],['ClO₂⁻','Chlorite'],['ClO⁻','Hypochlorite'],['MnO₄⁻','Permanganate'],['Cr₂O₇²⁻','Dichromate'],['CrO₄²⁻','Chromate'],['CN⁻','Cyanide'],['HSO₄⁻','Hydrogen sulfate'],['O₂²⁻','Peroxide']]}];
+const APPACH=[
+['agrade','A-Student','Score 90%+ on an exam sim',()=>S.exams.some(e=>e.pct>=.9),'A'],
+['speed','Speed Demon','Score 20+ in Element Speedrun',()=>(S.best||0)>=20,'Fe'],
+['ions','Ion Master','Score 15+ in Ion Speedrun',()=>((S.qbest||{}).ions||0)>=15,'NO₃'],
+['bal','Balanced Diet','Perfectly balance 5 equations',()=>PS.filter(p=>p.k==='bal'&&S.items[p.id]&&S.items[p.id].r>0).length>=5,'⇌']];
+
+/* ===================== EXTRAS: countdown, gym, mistakes, speedruns, badges ===================== */
+const PK=a=>a[Math.random()*a.length|0];
+const RN=(a,b,st)=>+(Math.round((a+Math.random()*(b-a))/st)*st).toFixed(6);
+const SUPD={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sig(x,n){n=n||3;if(!isFinite(x))return '?';if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));if(e<-2||e>4){let m=(x/Math.pow(10,e)).toPrecision(n);return m+' × 10'+String(e).split('').map(c=>SUPD[c]).join('')}if(e>=n-1){const p=Math.pow(10,e-n+1);return String(Math.round(x/p)*p)}return x.toPrecision(n)}
+function mk(o,q,vals,unit,xs){const c=vals.map(v=>sig(v)+(unit?' '+unit:''));if(new Set(c).size<c.length||c.some(s=>s.indexOf('?')===0))return null;return{o,q,c,x:xs}}
+function mkS(o,q,strs,xs){if(new Set(strs).size<strs.length)return null;return{o,q,c:strs,x:xs}}
+function GEN(){for(let i=0;i<25;i++){const g=PK(GENS)();if(g)return g}return GENS[0]()||{o:OBJ[0].id,q:'Try again',c:['OK','-','--','---'],x:['','','','']}}
+function onGen(o,ok,q,xp){SES.combo=ok&&q>=3?(SES.combo||0)+1:0;rec(o,ok&&q>=3);SES.st.n++;if(ok){SES.st.ok++;S.gymOk=(S.gymOk||0)+1}addXP(xp);save()}
+
+/* --- exam countdown --- */
+function examPlan(){const d=S.set.exam;if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;const ex=new Date(d+'T00:00:00').getTime();if(!isFinite(ex))return null;const buf=S.set.buf==null?14:S.set.buf,end=ex-buf*DAY,now=dayStart();
+ const daysToExam=Math.round((ex-now)/DAY),daysStudy=Math.max(1,Math.round((end-now)/DAY)),rem=[...QS,...FS,...PS].filter(x=>!x.lab&&!S.items[x.id]).length,need=Math.ceil(rem/daysStudy*7/6);
+ return{ex,end,buf,daysToExam,daysStudy,rem,need,phase:now>=end?'review':'learn'}}
+function capNow(){const p=examPlan();return p&&p.phase==='learn'&&p.need>S.set.cap?Math.min(40,p.need):S.set.cap}
+const fmtD=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+function homeExtras(){
+ const p=examPlan();let b;
+ if(!p)b=`<a class="panel banner" href="#set"><div><div class="lbl acc">Exam countdown</div><b>Set your exam date</b><div class="dim small">New material gets paced so you finish with review time to spare.</div></div><span class="btn sm">Set date</span></a>`;
+ else if(p.daysToExam<0)b=`<a class="panel banner" href="#set"><div><div class="lbl acc">Exam countdown</div><b>Your exam date has passed</b><div class="dim small">Set the next one in Settings.</div></div><span class="btn sm">Update</span></a>`;
+ else if(p.phase==='review')b=`<section class="panel banner"><div class="cdw"><span class="cd">${p.daysToExam}</span><b>day${p.daysToExam===1?'':'s'} to exam</b></div><div><div class="lbl acc">Final review phase</div><div class="small">Each day: Daily Run, then a mock exam or a mistake drill.</div></div><div class="row2" style="margin:0"><a class="btn sm" href="#exam">Exam sim</a><a class="btn sm" href="#mistakes">Mistakes</a></div></section>`;
+ else{const ok=p.rem===0||p.need<=S.set.cap;b=`<section class="panel banner"><div class="cdw"><span class="cd">${p.daysToExam}</span><b>day${p.daysToExam===1?'':'s'} to exam</b></div><div><div class="lbl acc">Countdown plan</div><div class="small">New material done by <b>${fmtD(p.end)}</b>, then ${p.buf} days of review.</div><div class="small ${ok?'okt':'wrn'}">${p.rem===0?'All material unlocked. Start reviewing early.':ok?'On track: '+S.set.cap+' new per day is enough.':'Behind pace: raised to '+capNow()+' new per day.'}</div></div></section>`}
+ const mo=Object.keys(S.miss||{}).filter(id=>ALL[id]&&!S.miss[id].fx).length,got=ACHS.filter(a=>S.ach&&S.ach[a[0]]).length;
+ return b+`<div class="qlinks"><a class="ql" href="#mistakes"><b>${mo}</b><span>Mistakes to fix</span></a><a class="ql" href="#badges"><b>${got}/${ACHS.length}</b><span>Badges</span></a><button class="ql" data-gym="1"><b>${GYMN}</b><span>Unlimited practice</span></button></div>`}
+function examSetHTML(){const b=S.set.buf==null?14:S.set.buf;return `<section class="panel"><div class="lbl">Exam date</div><input type="date" id="exd" value="${esc(S.set.exam||'')}"><div class="lbl" style="margin-top:12px">Review time before the exam</div><div class="chips" id="exb">${[7,14,21].map(d=>`<button class="chip ${d===b?'on':''}" data-b="${d}">${d/7} week${d>7?'s':''}</button>`).join('')}</div><p class="dim small">New material is paced to finish ${b} days before your exam. If you fall behind, the daily new-card limit rises automatically (up to 40).</p>${S.set.exam?'<button class="btn sm" id="exclr">Clear exam date</button>':''}</section>`}
+function bindExamSet(){const d=$('#exd');if(d)d.onchange=()=>{S.set.exam=d.value||'';save();renderSet()};$$('#exb .chip').forEach(b=>b.onclick=()=>{S.set.buf=+b.dataset.b;save();renderSet()});const c=$('#exclr');if(c)c.onclick=()=>{S.set.exam='';save();renderSet()}}
+
+/* --- labs extras --- */
+function labsExtras(){const mo=Object.keys(S.miss||{}).filter(id=>ALL[id]&&!S.miss[id].fx).length;
+ return `<div class="xcards"><section class="panel xcard"><div class="lbl acc">${GYMN}</div><h2>${GYMT}</h2><p class="dim small">${GYMD}</p><button class="btn pri" data-gym="1">Start</button></section>${DECKS.map(d=>`<section class="panel xcard"><div class="lbl acc">60-second speedrun</div><h2>${esc(d.name)}</h2><p class="dim small">Personal best: ${(S.qbest||{})[d.id]||0}</p><button class="btn pri" data-qr="${d.id}">Play</button></section>`).join('')}<a class="panel xcard" href="#mistakes" style="color:inherit;text-decoration:none"><div class="lbl acc">Mistake notebook</div><h2>${mo} to fix</h2><p class="dim small">Everything you've missed or guessed, with explanations.</p></a></div>`}
+
+/* --- mistakes --- */
+function renderMistakes(){const M=S.miss||{},ids=Object.keys(M).filter(id=>ALL[id]&&ALL[id].kind!=='f'),open=ids.filter(id=>!M[id].fx).sort((a,b)=>M[b].n-M[a].n||M[b].t-M[a].t),fixed=ids.filter(id=>M[id].fx);
+ const row=id=>{const it=ALL[id],m=M[id];return `<details class="obj"><summary><span class="ot">${esc(it.kind==='q'?it.q:'Lab: '+it.t)}</span><span class="dim small">${m.n}×</span></summary>${it.kind==='q'?`<p><b>Answer:</b> ${esc(it.c[0])}</p><p>${esc(it.x[0])}</p>`:`<p>${esc(it.x)}</p>`}</details>`};
+ $('#view').innerHTML=`<h1>Mistake notebook</h1><p class="dim">Every question you've missed or only guessed right. Answer it correctly (without guessing) and it moves to Fixed.</p><section class="panel"><div class="lbl">To fix (${open.length})</div><button class="btn pri" id="mdr" ${open.length?'':'disabled'}>Drill my mistakes</button>${open.length?open.map(row).join(''):'<p class="dim">Nothing to fix right now.</p>'}</section>${fixed.length?`<section class="panel"><details class="cram"><summary>Fixed (${fixed.length})</summary>${fixed.map(row).join('')}</details></section>`:''}`;
+ $('#mdr').onclick=()=>startSession('miss')}
+
+/* --- speedruns --- */
+let QR=null;
+function startQR(id){const d=DECKS.find(x=>x.id===id);if(!d)return;QR={d,end:Date.now()+60e3,score:0,combo:0,n:0,done:false};nextQR();go('quick')}
+function nextQR(){const it=shuffle(QR.d.items),a=it[0],rev=Math.random()<.5,key=o=>rev?o[0]:o[1],opts=[a];for(const x of it.slice(1)){if(opts.length>=4)break;if(!opts.some(o=>key(o)===key(x)))opts.push(x)}QR.q={a,rev,opts:shuffle(opts)}}
+function endQR(){if(!QR||QR.done)return;QR.done=true;S.qbest=S.qbest||{};QR.nb=QR.score>(S.qbest[QR.d.id]||0);if(QR.nb)S.qbest[QR.d.id]=QR.score;addXP(QR.score);act();save();SFX.play('done');if(location.hash==='#quick')renderQuick()}
+function renderQuick(){const v=$('#view');if(!QR){go('labs');return}
+ if(QR.done){v.innerHTML=`<section class="panel center"><div class="lbl acc">Time!</div><div class="qrscore">${QR.score}</div><h2>${QR.nb?'New personal best!':'Best: '+(S.qbest[QR.d.id]||0)}</h2><p class="dim">${QR.n} answered · +${QR.score} XP</p><div class="row2"><button class="btn pri" data-qr="${QR.d.id}">Play again</button><button class="btn" id="qrb">Back to labs</button></div></section>`;$('#qrb').onclick=()=>{QR=null;go('labs')};return}
+ const q=QR.q,pr=q.rev?q.a[1]:q.a[0];
+ v.innerHTML=`<div class="runbar"><div style="flex:1"><div class="lbl acc" style="margin:0">${esc(QR.d.name)}</div><div class="dim small">Score ${QR.score}${QR.combo>=2?' · Combo ×'+QR.combo:''}</div></div><div class="clock" id="qrclock"></div></div><section class="panel stage center" id="stage"><div class="lbl">${esc(q.rev?QR.d.revAsk:QR.d.ask)}</div><div class="qrprompt ${QR.d.long&&q.rev?'sm':''}">${esc(pr)}</div><div class="qropts ${QR.d.long&&!q.rev?'one':''}">${q.opts.map((o,i)=>`<button class="btn big" data-qi="${i}">${esc(q.rev?o[0]:o[1])}</button>`).join('')}</div></section>`;
+ $$('[data-qi]').forEach(b=>b.onclick=()=>{if(QR.done)return;QR.n++;const ok=q.opts[+b.dataset.qi]===q.a;if(ok){QR.combo++;QR.score+=1+(QR.combo>=5?1:0)}else QR.combo=0;nextQR();renderQuick();fx(ok?'ok':'bad')});updQR()}
+function updQR(){const c=$('#qrclock');if(c&&QR&&!QR.done){const r=QR.end-Date.now();c.textContent=Math.ceil(Math.max(0,r)/1000)+'s';if(r<=0)endQR()}}
+setInterval(updQR,300);
+
+/* --- badges --- */
+const ACHS=[
+['first','First Contact','Answer your first question',()=>S.ans>=1,'1'],
+['c100','Century','Answer 100 questions',()=>S.ans>=100,'100'],
+['c500','Grinder','Answer 500 questions',()=>S.ans>=500,'500'],
+['s3','On a Roll','3-day streak',()=>S.streak>=3,'3d'],
+['s7','Week Warrior','7-day streak',()=>S.streak>=7,'7d'],
+['s14','Two-Week Titan','14-day streak',()=>S.streak>=14,'14d'],
+['s30','Iron Habit','30-day streak',()=>S.streak>=30,'30d'],
+['half','Halfway There','Unlock half of all topics',()=>introCount()>=Math.ceil(OBJ.length/2),'½'],
+['all','Full Coverage','Unlock every topic',()=>introCount()>=OBJ.length,'∞'],
+['ex1','Test Pilot','Finish an exam sim',()=>S.exams.length>=1,'✎'],
+['fix10','Redemption','Fix 10 mistakes',()=>Object.values(S.miss||{}).filter(m=>m.fx).length>=10,'↺'],
+['gym25','Number Cruncher','Get 25 right in '+GYMN,()=>(S.gymOk||0)>=25,'Σ'],
+['lv5','Top Rank','Reach the highest rank',()=>level().i>=5,'★'],
+...APPACH];
+function checkAch(){if(!S)return;S.ach=S.ach||{};const nw=[];for(const a of ACHS){if(!S.ach[a[0]]){let ok=false;try{ok=a[3]()}catch(e){}if(ok){S.ach[a[0]]=Date.now();nw.push(a[1])}}}if(nw.length)toast(nw.length===1?'Badge unlocked: '+nw[0]:nw.length+' badges unlocked!')}
+function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');setTimeout(()=>{if(typeof SFX!=='undefined')SFX.play('level')},60);clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2800)}
+function renderBadges(){const got=ACHS.filter(a=>S.ach&&S.ach[a[0]]).length;$('#view').innerHTML=`<h1>Badges</h1><p class="dim">${got} of ${ACHS.length} unlocked.</p><div class="badges">${ACHS.map(a=>{const t=S.ach&&S.ach[a[0]];return `<div class="bdg ${t?'':'off'}"><div class="bi">${esc(a[4])}</div><b>${esc(a[1])}</b><span class="dim small">${esc(a[2])}</span>${t?`<span class="small acc">${fmtD(t)}</span>`:''}</div>`}).join('')}</div>`}
+
+document.addEventListener('click',e=>{const g=e.target.closest('[data-gym]');if(g){e.preventDefault();startSession('gym');return}const q=e.target.closest('[data-qr]');if(q){e.preventDefault();startQR(q.dataset.qr)}});
+SMAP.unshift(['[data-gym],[data-qr]','start'],['[data-qi]',null]);
+
 /* ---------- settings ---------- */
 function renderSet(){
  $('#view').innerHTML=`<h1>Settings</h1>
- <section class="panel"><div class="lbl">Sound effects</div><div class="chips" id="snd"><button class="chip ${S.set.snd!==false?'on':''}" data-s="1">On</button><button class="chip ${S.set.snd===false?'on':''}" data-s="0">Off</button></div><div class="lbl">Daily Run length</div><div class="chips" id="sm">${[15,30,45,60].map(m=>`<button class="chip ${m===S.set.mins?'on':''}" data-m="${m}">${m} min</button>`).join('')}</div>
+ ${examSetHTML()}<section class="panel"><div class="lbl">Sound effects</div><div class="chips" id="snd"><button class="chip ${S.set.snd!==false?'on':''}" data-s="1">On</button><button class="chip ${S.set.snd===false?'on':''}" data-s="0">Off</button></div><div class="lbl">Daily Run length</div><div class="chips" id="sm">${[15,30,45,60].map(m=>`<button class="chip ${m===S.set.mins?'on':''}" data-m="${m}">${m} min</button>`).join('')}</div>
  <div class="lbl">New cards per day</div><div class="chips" id="sc">${[8,12,15,20,30].map(m=>`<button class="chip ${m===S.set.cap?'on':''}" data-c="${m}">${m}</button>`).join('')}</div><p class="dim small">Lower = shorter reviews later. 15 fits 30–45 minutes a day. Before an exam, bump it up to cover everything faster.</p></section>
  <section class="panel"><div class="lbl c-cy">Back up your progress</div><p class="dim small">Progress lives in this browser only. Copy the backup code to save it or move it to another device.</p><textarea id="exp" rows="3" readonly>${esc(JSON.stringify(S))}</textarea><button class="btn" id="cp">Copy backup code</button><span id="cpm" class="dim small"></span>
  <div class="lbl">Restore</div><textarea id="imp" rows="3" placeholder="Paste a backup code"></textarea><input type="file" id="impf" accept=".json,.txt,application/json"><button class="btn" id="ib">Restore</button><p id="im" class="small"></p></section>
@@ -992,12 +1115,12 @@ function renderSet(){
  $('#cp').onclick=()=>{const t=$('#exp');t.select();try{navigator.clipboard.writeText(t.value).then(()=>{$('#cpm').textContent=' Copied.'},()=>{$('#cpm').textContent=' Selected: copy it manually.'})}catch(e){$('#cpm').textContent=' Selected: copy it manually.'}};
  const doImp=txt=>{try{const d=JSON.parse(txt);if(!d||typeof d!=='object'||!d.items)throw 0;S=Object.assign(blank(),d);EX=S.exIP||null;save();$('#im').textContent='Restored.';renderHdr()}catch(e){$('#im').textContent="That backup code couldn't be read."}};
  $('#ib').onclick=()=>{const f=$('#impf').files[0];if(f){const r=new FileReader();r.onload=()=>doImp(String(r.result));r.readAsText(f)}else doImp($('#imp').value)};
- $('#rb').onclick=()=>{if($('#rs').value.trim()==='RESET'){S=blank();EX=null;SES=null;save();go('home')}};
+ bindExamSet();$('#rb').onclick=()=>{if($('#rs').value.trim()==='RESET'){S=blank();EX=null;SES=null;save();go('home')}};
 }
 
 /* ---------- shell ---------- */
 function renderHdr(){const lv=level();$('#lvl').textContent='Lv '+lv.i+' '+lv.n}
-const VIEWS={home:renderHome,guide:renderGuide,cards:renderCards,labs:renderLabs,exam:renderExam,set:renderSet,run:renderRun,speed:renderSpeed};
+const VIEWS={mistakes:renderMistakes,badges:renderBadges,quick:renderQuick,home:renderHome,guide:renderGuide,cards:renderCards,labs:renderLabs,exam:renderExam,set:renderSet,run:renderRun,speed:renderSpeed};
 function go(h){if(location.hash.slice(1)!==h)location.hash=h;else route()}
 function route(){let h=location.hash.slice(1)||'home';if(!VIEWS[h])h='home';if(h==='run'&&!SES)h='home';if(h==='speed'&&!SP)h='labs';const nv={run:'home',speed:'labs'}[h]||h;$$('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));VIEWS[h]();renderHdr()}
 $('#refbtn').onclick=()=>{$('#refbody').innerHTML=refHTML();$('#ref').hidden=false};
