@@ -641,15 +641,34 @@ const introCount=()=>OBJ.filter(o=>S.intro[o.id]).length;
 function projection(){const I=introCount(),R=OBJ.length-I,sd=Object.values(S.days).filter(d=>d.n>0).length,pace=sd>=3?Math.max(.3,I/sd):1.2;return new Date(dayStart()+(Math.ceil(R/pace*7/6)+10)*DAY)}
 
 /* ---------- FX ---------- */
-const SFX=(()=>{let ac=null;const T={tick:t=>t(700,0,.05,'sine',.018,1100),
-ok:t=>{t(420,0,.12,'sine',.055,900);t(640,.08,.14,'sine',.045,1300)},
-bad:t=>t(320,0,.24,'sine',.045,140),
-done:t=>[500,700,900,1200].forEach((f,i)=>t(f,i*.09,.14,'sine',.045,f*1.6)),
-level:t=>[600,900,1300,1700].forEach((f,i)=>t(f,i*.07,.16,'sine',.045,f*1.5))};
+const SFX=(()=>{let ac=null;const T={tick:(t)=>t(700,0,.05,'sine',.018,1100),
+nav:(t,n)=>{t(300,0,.1,'sine',.035,720);n(0,.08,.012,800,2500)},
+flip:(t,n)=>{n(0,.09,.04,1500,4500);t(900,.02,.05,'sine',.012,1200)},
+start:(t)=>[400,600,850].forEach((f,i)=>t(f,i*.07,.12,'sine',.045,f*1.7)),
+select:(t)=>t(800,0,.06,'sine',.03,1250),
+pick:(t)=>t(1100,0,.045,'triangle',.02,1450),
+up:(t)=>t(500,0,.06,'sine',.035,820),
+down:(t)=>t(500,0,.06,'sine',.035,320),
+flag:(t)=>{t(900,0,.05,'triangle',.025);t(1200,.07,.05,'triangle',.025)},
+unlock:(t)=>[523,784,1046,1568].forEach((f,i)=>t(f,i*.07,.18,'sine',.04,f*1.3)),
+brk:(t)=>[300,380,300,450].forEach((f,i)=>t(f,i*.18,.3,'sine',.03,f*1.4)),
+ok:(t)=>{t(420,0,.12,'sine',.055,900);t(640,.08,.14,'sine',.045,1300)},
+bad:(t)=>t(320,0,.24,'sine',.045,140),
+done:(t)=>[500,700,900,1200].forEach((f,i)=>t(f,i*.09,.14,'sine',.045,f*1.6)),
+level:(t)=>[600,900,1300,1700].forEach((f,i)=>t(f,i*.07,.16,'sine',.045,f*1.5))};
 function ctx(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==='suspended')ac.resume();return ac}
 function tone(f,t0,dur,type,vol,f2){const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.03)}
-return{play(k){if(!S||!S.set||S.set.snd===false||!T[k])return;try{T[k](tone)}catch(e){}}}})();
-document.addEventListener('click',e=>{if(e.target.closest('.btn,.chip,.opt,.gb,nav.tabs a,[data-open],.lab,.flash,.flip'))SFX.play('tick')},true);
+function noise(t0,dur,vol,f1,f2){const a=ctx();if(!a)return;const len=Math.max(1,Math.floor(a.sampleRate*dur)),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource(),bp=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+t0;s.buffer=buf;bp.type='bandpass';bp.Q.value=1.2;bp.frequency.setValueAtTime(f1,t);bp.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(bp);bp.connect(g);g.connect(a.destination);s.start(t);s.stop(t+dur+.02)}
+return{play(k){if(!S||!S.set||S.set.snd===false||!T[k])return;try{T[k](tone,noise)}catch(e){}}}})();
+const SMAP=[['#conf button,.spopts .btn,#gr button,#sub,#sy,#snd .chip',null],
+['nav.tabs a,.brand,.hb,a.gear','nav'],
+['.flash,.flip,#rv,#cpv,#cnx','flip'],
+['#go,#oc,#resume,#sx,[data-x],#spgo,#again,[data-drill],[data-lab],#rvw,#do','start'],
+['.chip','select'],['.opt','pick'],
+['[data-u],[data-p]','up'],['[data-d],[data-m]','down'],
+['#fl','flag'],
+['.btn,.gb,[data-open],.lab,summary','tick']];
+document.addEventListener('click',e=>{for(const [sel,k] of SMAP){if(e.target.closest(sel)){if(k)SFX.play(k);return}}},true);
 function fx(k){SFX.play(k);const st=$('#stage');if(!st)return;st.classList.remove('fx-ok','fx-bad');void st.offsetWidth;st.classList.add('fx-'+k);
  if(k==='ok'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const box=document.createElement('div');box.className='bubbles';box.innerHTML=Array.from({length:14},()=>`<i style="left:${Math.random()*100}%;width:${6+Math.random()*14}px;height:${6+Math.random()*14}px;animation-delay:${Math.random()*.35}s;animation-duration:${.9+Math.random()*.7}s"></i>`).join('');st.appendChild(box);setTimeout(()=>box.remove(),1800)}}
 
@@ -714,7 +733,7 @@ function onAnswer(id,ok,q,xp){
 /* ---------- renderers ---------- */
 function head(it){const o=OBJM[it.o];return `<div class="tagrow"><span class="eltile sm ${UC[o.d]}"><small>${o.n}</small>${o.id}</span><span class="tier t-${o.tier}">${TN[o.tier]}</span><span class="dim small">${esc(o.t)}</span></div>`}
 function briefHTML(o){return `<div class="brief"><ul class="pts">${o.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><div class="box"><div class="lbl c-cy">How exams test it</div><p>${esc(o.ex)}</p></div>${o.cf.length?`<div class="box"><div class="lbl c-pk">Don't mix these up</div>${o.cf.map(c=>`<p><b>${esc(c[0])}</b> vs <b>${esc(c[1])}</b>: ${esc(c[2])}</p>`).join('')}</div>`:''}<div class="hook"><span class="lbl">Memory trick</span>${esc(o.hk)}</div></div>`}
-function renderBrief(st,id){const o=OBJM[id];st.innerHTML=`<div class="unlock"><span class="eltile big ${UC[o.d]}"><small>${o.n}</small>${o.id}<em>${esc(o.t)}</em></span><div><div class="lbl c-gr">New element discovered!</div><h2>${esc(o.t)}</h2><span class="tier t-${o.tier}">${TN[o.tier]}</span> <span class="dim small">· ~2 min read</span></div></div>${briefHTML(o)}<button class="btn pri" id="nx">Start questions</button>`;$('#nx').onclick=advance}
+function renderBrief(st,id){SFX.play('unlock');const o=OBJM[id];st.innerHTML=`<div class="unlock"><span class="eltile big ${UC[o.d]}"><small>${o.n}</small>${o.id}<em>${esc(o.t)}</em></span><div><div class="lbl c-gr">New element discovered!</div><h2>${esc(o.t)}</h2><span class="tier t-${o.tier}">${TN[o.tier]}</span> <span class="dim small">· ~2 min read</span></div></div>${briefHTML(o)}<button class="btn pri" id="nx">Start questions</button>`;$('#nx').onclick=advance}
 function renderQ(st,it,cb){
  const ord=shuffle(it.c.map((_,i)=>i));let sel=null;
  st.innerHTML=head(it)+`<p class="q">${esc(it.q)}</p><div class="opts">${ord.map((i,k)=>`<button class="opt" data-i="${i}"><span class="key">${'ABCD'[k]}</span><span>${esc(it.c[i])}</span></button>`).join('')}</div><div class="conf" id="conf" hidden><div class="lbl">Lock it in: how sure are you?</div><div class="row3"><button class="btn" data-q="g">Guessed</button><button class="btn" data-q="u">Unsure</button><button class="btn" data-q="k">Knew it</button></div></div><div id="fb"></div>`;
@@ -778,7 +797,7 @@ function renderP(st,p,cb){
 }
 function renderElab(st,id){const e=ELAB[id],o=OBJM[id];st.innerHTML=`<div class="lbl c-pk">Explain it like a TA</div>${head({o:id})}<p class="q">${esc(e[0])}</p><textarea id="ea" rows="4" placeholder="Type your explanation (optional). Putting it in your own words is what makes it stick."></textarea><button class="btn pri" id="sh">Show model answer</button><div id="fb"></div>`;
  $('#sh').onclick=()=>{$('#sh').remove();$('#fb').innerHTML=`<div class="box"><div class="lbl c-cy">Model answer</div><p>${esc(e[1])}</p></div><button class="btn pri" id="nx">Next</button>`;addXP(4);save();$('#nx').onclick=advance}}
-function renderBreak(st){st.innerHTML=`<div class="center"><div class="beakmini">${beaker(.6,true)}</div><h2>Cool-down period</h2><p>About 27 minutes in. Stand up, grab water, rest your eyes for 5. Your brain consolidates during breaks.</p><button class="btn pri" id="nx">Back to the bench</button></div>`;$('#nx').onclick=advance}
+function renderBreak(st){SFX.play('brk');st.innerHTML=`<div class="center"><div class="beakmini">${beaker(.6,true)}</div><h2>Cool-down period</h2><p>About 27 minutes in. Stand up, grab water, rest your eyes for 5. Your brain consolidates during breaks.</p><button class="btn pri" id="nx">Back to the bench</button></div>`;$('#nx').onclick=advance}
 function doneHTML(){
  const s=SES.st,dur=SES.endAt-SES.start,tom=Object.values(S.items).filter(it=>it.due<dayStart()+2*DAY).length;
  return `<section class="panel center done"><div class="beakmini">${beaker(1,true)}</div><div class="lbl c-gr">Experiment complete</div><h1>${SES.mode==='daily'?'Done for today!':'Nice work!'}</h1><div class="stats"><div><b>${s.n}</b><span>answered</span></div><div><b>${s.n?P(s.ok/s.n):'—'}</b><span>accuracy</span></div><div><b>+${s.xp}</b><span>XP</span></div><div><b>${fmt(dur)}</b><span>time</span></div><div><b>${liveStreak()}</b><span>day streak</span></div><div><b>${tom}</b><span>due by tomorrow</span></div></div><div class="row2"><button class="btn pri" id="dh">Back to lab</button><button class="btn" id="do">Keep going</button></div></section>`;
