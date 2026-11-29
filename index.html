@@ -628,7 +628,7 @@ function grade(id,q,noCount){
  it.ef=Math.max(1.3,Math.min(3,it.ef+(.1-(5-q)*(.08+(5-q)*.02))));
 }
 function rec(o,ok){act();const s=S.obj[o]||(S.obj[o]={a:0,c:0});s.a++;if(ok)s.c++;S.ans++;today().n++}
-function addXP(n){S.xp+=n;if(SES)SES.st.xp+=n}
+function addXP(n){const lv0=level().i;setTimeout(()=>{if(level().i>lv0)SFX.play('level')},250);S.xp+=n;if(SES)SES.st.xp+=n}
 const acc=o=>{const s=S.obj[o];return s?(s.c+1)/(s.a+2):0};
 const rawAcc=o=>{const s=S.obj[o];return s&&s.a?s.c/s.a:null};
 const mast=o=>{const s=S.obj[o];if(!s||!s.a)return 0;return acc(o)*Math.min(1,s.a/6)};
@@ -641,7 +641,16 @@ const introCount=()=>OBJ.filter(o=>S.intro[o.id]).length;
 function projection(){const I=introCount(),R=OBJ.length-I,sd=Object.values(S.days).filter(d=>d.n>0).length,pace=sd>=3?Math.max(.3,I/sd):1.2;return new Date(dayStart()+(Math.ceil(R/pace*7/6)+10)*DAY)}
 
 /* ---------- FX ---------- */
-function fx(k){const st=$('#stage');if(!st)return;st.classList.remove('fx-ok','fx-bad');void st.offsetWidth;st.classList.add('fx-'+k);
+const SFX=(()=>{let ac=null;const T={tick:t=>t(700,0,.05,'sine',.018,1100),
+ok:t=>{t(420,0,.12,'sine',.055,900);t(640,.08,.14,'sine',.045,1300)},
+bad:t=>t(320,0,.24,'sine',.045,140),
+done:t=>[500,700,900,1200].forEach((f,i)=>t(f,i*.09,.14,'sine',.045,f*1.6)),
+level:t=>[600,900,1300,1700].forEach((f,i)=>t(f,i*.07,.16,'sine',.045,f*1.5))};
+function ctx(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==='suspended')ac.resume();return ac}
+function tone(f,t0,dur,type,vol,f2){const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.03)}
+return{play(k){if(!S||!S.set||S.set.snd===false||!T[k])return;try{T[k](tone)}catch(e){}}}})();
+document.addEventListener('click',e=>{if(e.target.closest('.btn,.chip,.opt,.gb,nav.tabs a,[data-open],.lab,.flash,.flip'))SFX.play('tick')},true);
+function fx(k){SFX.play(k);const st=$('#stage');if(!st)return;st.classList.remove('fx-ok','fx-bad');void st.offsetWidth;st.classList.add('fx-'+k);
  if(k==='ok'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const box=document.createElement('div');box.className='bubbles';box.innerHTML=Array.from({length:14},()=>`<i style="left:${Math.random()*100}%;width:${6+Math.random()*14}px;height:${6+Math.random()*14}px;animation-delay:${Math.random()*.35}s;animation-duration:${.9+Math.random()*.7}s"></i>`).join('');st.appendChild(box);setTimeout(()=>box.remove(),1800)}}
 
 /* ---------- session engine ---------- */
@@ -691,7 +700,7 @@ function pick(){
  return nextMix(false);
 }
 function advance(){if(!SES)return;tick();save();const c=pick();if(!c)return finish();SES.cur=c;if(c.id)SES.seen.add(c.id);renderRun();scrollTo(0,0)}
-function finish(){if(!SES)return;tick();SES.finished=true;SES.endAt=Date.now();save();if(location.hash!=='#run')go('run');else renderRun()}
+function finish(){if(!SES)return;tick();SES.finished=true;SFX.play('done');SES.endAt=Date.now();save();if(location.hash!=='#run')go('run');else renderRun()}
 function onAnswer(id,ok,q,xp){
  const it=ALL[id],c=SES.cur;
  if(c&&c.mix){if(q<3)grade(id,1)}else grade(id,q);
@@ -915,7 +924,7 @@ function buildExam(kind){
 function gradeExam(){
  let pts=0,max=0;const dom={};
  EX.items.forEach(e=>{const it=ALL[e.id],w=it.kind==='p'?3:1,f=it.kind==='q'?(e.ans===0?1:0):(e.touched?pbqScore(it,e.ans):0);e.f=f;pts+=w*f;max+=w;const d=dom[it.d]||(dom[it.d]={p:0,m:0});d.p+=w*f;d.m+=w;rec(it.o,f===1);if(f<1)grade(e.id,1,true);else if(!S.items[e.id])grade(e.id,4,true)});
- const pct=pts/max;EX.done=true;EX.res={pct,dom};S.exams.push({t:Date.now(),pct,kind:EX.kind});S.xp+=EX.kind==='mid'?100:40;save();
+ const pct=pts/max;EX.done=true;SFX.play('done');EX.res={pct,dom};S.exams.push({t:Date.now(),pct,kind:EX.kind});S.xp+=EX.kind==='mid'?100:40;save();
 }
 function renderExam(){
  const v=$('#view');
@@ -953,11 +962,12 @@ function renderExam(){
 /* ---------- settings ---------- */
 function renderSet(){
  $('#view').innerHTML=`<h1>Settings</h1>
- <section class="panel"><div class="lbl">Daily Run length</div><div class="chips" id="sm">${[15,30,45,60].map(m=>`<button class="chip ${m===S.set.mins?'on':''}" data-m="${m}">${m} min</button>`).join('')}</div>
+ <section class="panel"><div class="lbl">Sound effects</div><div class="chips" id="snd"><button class="chip ${S.set.snd!==false?'on':''}" data-s="1">On</button><button class="chip ${S.set.snd===false?'on':''}" data-s="0">Off</button></div><div class="lbl">Daily Run length</div><div class="chips" id="sm">${[15,30,45,60].map(m=>`<button class="chip ${m===S.set.mins?'on':''}" data-m="${m}">${m} min</button>`).join('')}</div>
  <div class="lbl">New cards per day</div><div class="chips" id="sc">${[8,12,15,20,30].map(m=>`<button class="chip ${m===S.set.cap?'on':''}" data-c="${m}">${m}</button>`).join('')}</div><p class="dim small">Lower = shorter reviews later. 15 fits 30–45 minutes a day. Before an exam, bump it up to cover everything faster.</p></section>
  <section class="panel"><div class="lbl c-cy">Back up your progress</div><p class="dim small">Progress lives in this browser only. Copy the backup code to save it or move it to another device.</p><textarea id="exp" rows="3" readonly>${esc(JSON.stringify(S))}</textarea><button class="btn" id="cp">Copy backup code</button><span id="cpm" class="dim small"></span>
  <div class="lbl">Restore</div><textarea id="imp" rows="3" placeholder="Paste a backup code"></textarea><input type="file" id="impf" accept=".json,.txt,application/json"><button class="btn" id="ib">Restore</button><p id="im" class="small"></p></section>
  <section class="panel"><div class="lbl c-pk">Reset</div><p class="dim small">Type RESET to wipe all progress.</p><input id="rs" placeholder="RESET" autocomplete="off"><button class="btn bad" id="rb">Wipe progress</button></section>`;
+ $$('#snd .chip').forEach(b=>b.onclick=()=>{S.set.snd=b.dataset.s==='1';save();SFX.play('ok');renderSet()});
  $$('#sm .chip').forEach(b=>b.onclick=()=>{S.set.mins=+b.dataset.m;save();renderSet()});
  $$('#sc .chip').forEach(b=>b.onclick=()=>{S.set.cap=+b.dataset.c;save();renderSet()});
  $('#cp').onclick=()=>{const t=$('#exp');t.select();try{navigator.clipboard.writeText(t.value).then(()=>{$('#cpm').textContent=' Copied.'},()=>{$('#cpm').textContent=' Selected: copy it manually.'})}catch(e){$('#cpm').textContent=' Selected: copy it manually.'}};
